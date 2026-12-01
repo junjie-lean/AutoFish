@@ -1,7 +1,8 @@
 const elt = require("../../ui/utils/elt.js");
+const { t } = require("../../ui/i18n.js");
 const { ipcRenderer } = require('electron');
-const buttonOk = elt(`div`, {className: `buttonOk`},  `Save`);
-const buttonCancel = elt(`div`, {className: `buttonCancel`}, `Cancel`);
+const buttonOk = elt(`div`, {className: `buttonOk`},  t(`保存`));
+const buttonCancel = elt(`div`, {className: `buttonCancel`}, t(`取消`));
 
 buttonOk.addEventListener(`click`, () => {
   ipcRenderer.send(`fishingZone-ok`);

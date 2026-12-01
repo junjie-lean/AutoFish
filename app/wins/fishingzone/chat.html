@@ -8,9 +8,14 @@
       content="default-src 'self'; script-src 'self'"
     />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="../../ui/theme.css" />
   </head>
-  <body>
-    Chat Zone
+  <body class="zone">
+    <span id="chat-zone-title"></span>
+    <script>
+      document.getElementById("chat-zone-title").textContent =
+        localStorage.getItem("language") === "en" ? "Chat Zone" : "聊天区域";
+    </script>
     <script src="rendererChat.js"></script>
   </body>
 </html>

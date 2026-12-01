@@ -1,0 +1,509 @@
+:root {
+  --af-bg: #f5f7fa;
+  --af-surface: #ffffff;
+  --af-border: #e3e8ef;
+  --af-border-strong: #cdd5df;
+  --af-text: #1f2937;
+  --af-muted: #6b7280;
+  --af-primary: #2f6feb;
+  --af-primary-soft: #eaf1ff;
+  --af-warning: #b45309;
+  --af-warning-soft: #fff4e5;
+  --af-danger: #b91c1c;
+  --af-danger-soft: #fef2f2;
+  --af-radius: 8px;
+  --af-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.1);
+}
+
+body,
+input,
+pre,
+button,
+p,
+select,
+textarea {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  color: var(--af-text);
+}
+
+body {
+  background: var(--af-bg);
+}
+
+/* ---------- Main window ---------- */
+.AutoFish {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  padding: 4px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.AutoFish .logo {
+  margin: 2px 0 0;
+  height: 38px;
+  flex: 0 0 auto;
+}
+
+.settings_profile {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.settings_header_main {
+  border: none;
+  background: transparent;
+  color: var(--af-muted);
+  width: auto;
+  margin: 0;
+  padding: 0 4px;
+  font-size: 14px;
+}
+
+.settings_header_fold {
+  cursor: default;
+}
+
+.AutoFish .settingsFolder {
+  position: static;
+  margin-left: 4px;
+  opacity: 0.55;
+  border: 1px solid var(--af-border);
+  border-radius: 6px;
+  padding: 1px 3px;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.AutoFish .settings {
+  gap: 8px;
+}
+
+.AutoFish .settings > .settings_section:nth-of-type(2) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  align-content: start;
+}
+
+.AutoFish .settings > .settings_section:nth-of-type(2) > label {
+  margin: 0;
+}
+
+.AutoFish .settings > .settings_section:nth-of-type(2) > label > div {
+  width: 100%;
+}
+
+.AutoFish .settings .settings_section {
+  border: 1px solid var(--af-border);
+  border-radius: var(--af-radius);
+  background: var(--af-surface);
+  box-shadow: var(--af-shadow);
+  padding: 8px 10px;
+  gap: 2px;
+}
+
+.AutoFish .settings label {
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  min-height: 22px;
+}
+
+.AutoFish .settings label > div {
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.AutoFish .settings select,
+.AutoFish .settings input[type="text"],
+.AutoFish .settings input[type="number"] {
+  height: 24px;
+  border: 1px solid var(--af-border-strong);
+  border-radius: 6px;
+  background: var(--af-surface);
+  color: var(--af-text);
+  padding: 0 6px;
+}
+
+.AutoFish .option.game-option {
+  width: 132px;
+  outline: none;
+}
+
+.AutoFish input[name="stopKey"],
+.AutoFish input[name="fishingKey"],
+.AutoFish input[name="intKey"] {
+  width: 56px !important;
+  text-align: center;
+  background: var(--af-bg);
+}
+
+.AutoFish .threshold_settings {
+  border: 1px solid var(--af-border) !important;
+  background: var(--af-surface);
+  box-shadow: var(--af-shadow);
+  border-radius: var(--af-radius);
+  padding: 10px 12px 6px;
+}
+
+.AutoFish .settings_header {
+  border: none;
+  background: transparent;
+  color: var(--af-muted);
+  font-size: 13px;
+  margin: 2px 0 -2px;
+  padding: 0 4px;
+}
+
+.AutoFish .logger {
+  height: 86px;
+  background-color: var(--af-surface);
+  border: 1px solid var(--af-border);
+  border-radius: var(--af-radius);
+  box-shadow: var(--af-shadow);
+  padding: 6px 8px;
+  background-image: none;
+}
+
+.AutoFish .logger p {
+  line-height: 1.55;
+  margin: 0;
+  word-break: break-word;
+}
+
+.AutoFish .startButton {
+  height: 58px;
+  border-radius: var(--af-radius);
+  border: 1px solid var(--af-border-strong);
+  background-color: var(--af-surface);
+  box-shadow: var(--af-shadow);
+  transition: transform 0.08s ease, box-shadow 0.15s ease;
+}
+
+.AutoFish .startButton:hover {
+  border-color: var(--af-primary);
+  background-color: var(--af-primary-soft);
+}
+
+.AutoFish .startButton:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.AutoFish .version {
+  color: var(--af-muted);
+  font-size: 11px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.AutoFish .donateLink {
+  color: var(--af-primary);
+  text-decoration: none;
+}
+
+.AutoFish .advSettings,
+.AutoFish .advanced_settings_button,
+.AutoFish .advanced_settings_button_disabled {
+  border-radius: 6px;
+  height: 30px;
+  width: 100%;
+  font-size: 12px;
+  border: 1px solid var(--af-border-strong);
+  background: var(--af-surface);
+}
+
+.AutoFish .advanced_settings_button:hover {
+  border-color: var(--af-primary);
+  background: var(--af-primary-soft);
+}
+
+.AutoFish .advanced_settings_button_disabled {
+  background: var(--af-bg);
+  color: var(--af-muted);
+}
+
+.AutoFish .settings_section:last-of-type > label {
+  margin-bottom: 0;
+}
+
+/* ---------- Advanced settings ---------- */
+.advSettings {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 10px 12px 8px;
+  gap: 8px;
+}
+
+.advSettings_settings {
+  height: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-right: 6px;
+  padding-bottom: 18px;
+  margin-bottom: 0;
+}
+
+.advSettings .settings {
+  flex-flow: column;
+  gap: 2px;
+}
+
+.advSettings .settings .settings_section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 4px 14px;
+  border: 1px solid var(--af-border);
+  border-radius: var(--af-radius);
+  background: var(--af-surface);
+  box-shadow: var(--af-shadow);
+  padding: 8px 10px;
+  margin: 0 0 6px;
+  align-items: start;
+}
+
+.advSettings .settings .settings_section > label {
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  min-height: 26px;
+  min-width: 0;
+}
+
+.advSettings .settings .settings_section > label > div {
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.advSettings .advanced_settings_header {
+  width: auto;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 10px 0 0;
+  font-size: 14px;
+}
+
+.advSettings .advanced_settings_header_text {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--af-text);
+  margin: 0 0 4px 2px;
+}
+
+.advSettings .settings_header_premium {
+  background: transparent;
+  border: none;
+}
+
+.advSettings .settings_section.settings_premium,
+.advSettings .settings_section.settings_critical {
+  border-left: 3px solid #f0b27a;
+}
+
+.advSettings .settings_section.settings_critical {
+  border-left-color: #f39c9c;
+}
+
+.advSettings .settings_section.settings_premium {
+  opacity: 1;
+  background: linear-gradient(0deg, var(--af-warning-soft), var(--af-warning-soft)) padding-box,
+    var(--af-surface);
+}
+
+.advSettings .settings_section.settings_critical {
+  background: var(--af-danger-soft);
+}
+
+.advSettings .settings input[type="text"],
+.advSettings .settings input[type="number"],
+.advSettings .settings select {
+  height: 24px;
+  border: 1px solid var(--af-border-strong);
+  border-radius: 6px;
+  background: var(--af-surface);
+  padding: 0 6px;
+}
+
+.advSettings .settings input[type="text"] {
+  min-width: 56px;
+}
+
+.advSettings .settings select {
+  width: auto;
+  min-width: 96px;
+}
+
+.advSettings .settings input[type="number"] {
+  width: 60px;
+}
+
+.advSettings .settings input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--af-primary);
+}
+
+.advSettings .settings textarea.whitelist_input {
+  width: 100% !important;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  border: 1px solid var(--af-border-strong);
+  border-radius: 6px;
+  padding: 6px;
+  resize: vertical;
+}
+
+.advSettings .buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid var(--af-border);
+}
+
+.advSettings .buttons input[type="button"] {
+  outline: none;
+  width: 88px;
+  height: 30px;
+  margin: 0;
+  border: 1px solid var(--af-border-strong);
+  border-radius: 6px;
+  background: var(--af-surface);
+}
+
+.advSettings .buttons input[name="ok"] {
+  background: var(--af-primary);
+  border-color: var(--af-primary);
+  color: #fff;
+}
+
+.advSettings .buttons input[name="ok"]:hover {
+  background: #255cd0;
+}
+
+.advSettings .buttons input[type="button"]:hover {
+  border-color: var(--af-primary);
+}
+
+.advSettings .settings input[type="range"] {
+  accent-color: var(--af-primary);
+}
+
+.advSettings input[type=range]::-webkit-slider-runnable-track {
+  height: 8px;
+  border: none;
+  background: #dbe4f0;
+}
+
+.advSettings .premium_lock {
+  filter: saturate(0.6);
+  opacity: 0.8;
+}
+
+/* ---------- Fishing / chat zone ---------- */
+body.zone {
+  background: rgba(17, 24, 39, 0.72);
+  border: 2px dashed var(--af-primary);
+  color: #fff;
+}
+
+body.zone p {
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  line-height: 1.2;
+}
+
+body.zone .buttonOk,
+body.zone .buttonCancel {
+  border-radius: 8px;
+  font-size: 0.5em;
+  padding: 8px 14px;
+  width: auto;
+  min-width: 64px;
+  border: none;
+  color: #fff;
+}
+
+body.zone .buttonOk {
+  background: #16a34a;
+}
+
+body.zone .buttonCancel {
+  background: #dc2626;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 480px) {
+  .AutoFish {
+    padding: 8px;
+  }
+
+  .AutoFish .settings {
+    flex-flow: column;
+  }
+
+  .AutoFish .settings .settings_section:first-child {
+    margin-right: 0;
+    margin-bottom: 6px;
+  }
+
+  .AutoFish .settings .settings_section {
+    border-radius: 6px;
+  }
+
+  .AutoFish .settings label {
+    flex-wrap: wrap;
+  }
+
+  .AutoFish .option.game-option {
+    width: 100%;
+  }
+
+  .advSettings {
+    padding: 8px;
+  }
+
+  .advSettings .settings .settings_section {
+    grid-template-columns: 1fr;
+  }
+
+  .advSettings .settings .settings_section > * {
+    min-width: 0;
+  }
+
+  .advSettings .buttons {
+    justify-content: stretch;
+  }
+
+  .advSettings .buttons input[type="button"] {
+    flex: 1 1 0;
+  }
+}
+
+@media (max-height: 560px) {
+  .AutoFish .logger {
+    height: 64px;
+  }
+
+  .AutoFish .startButton {
+    height: 52px;
+  }
+}

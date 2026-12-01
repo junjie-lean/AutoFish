@@ -1,3 +1,5 @@
+const { t } = require("../ui/i18n.js");
+
 const runBot = async ({ bot, log, state, stats }, onError, wins) => {
   const {
     dynamicThreshold,
@@ -29,9 +31,9 @@ const runBot = async ({ bot, log, state, stats }, onError, wins) => {
   let attempts = 0;
   do {
     if (state.status == "initial") {
-      log.send(`Preliminary checks...`);
+      log.send(t(`正在执行预检查...`));
       await preliminaryChecks(log);
-      log.ok(`Everything is fine!`);
+      log.ok(t(`一切正常！`));
       if(randomSleep.on) {
         randomSleep.timer.start();
       }
@@ -50,17 +52,17 @@ const runBot = async ({ bot, log, state, stats }, onError, wins) => {
     }
 
     if(logOut.on && logOut.timer.isElapsed()) {
-      log.send(`Logging out...`)
+      log.send(t(`正在登出...`))
       await logOut(state);
       if(state.status == 'stop') {
         return;
       }
-      log.send(`Logged back!`);
+      log.send(t(`已重新登录！`));
       logOut.timer.update();
     }
 
     if (randomSleep.on && randomSleep.timer.isElapsed()) {
-      log.send(`Sleeping...`);
+      log.send(t(`休息中...`));
       await randomSleep();
       if(state.status == 'stop') {
         return;
@@ -69,7 +71,7 @@ const runBot = async ({ bot, log, state, stats }, onError, wins) => {
     }
 
     if (applyLures.on && applyLures.timer.isElapsed()) {
-      log.send(`Applying lures...`);
+      log.send(t(`正在使用鱼饵...`));
       await applyLures();
       applyLures.timer.update();
     }
@@ -79,13 +81,13 @@ const runBot = async ({ bot, log, state, stats }, onError, wins) => {
 
     if(failedCast) {
       let randomFailed = random(500, 5000);
-      log.warn(`Sleeping for ${Math.floor(randomFailed)} ms.`)
+      log.warn(t(`休息 ${Math.floor(randomFailed)} 毫秒。`))
       await sleep(randomFailed);
     }
-    log.send(`Casting fishing...`);
+    log.send(t(`正在抛竿...`));
     await castFishing(state);
 
-    log.send(`Looking for the bobber...`);
+    log.send(t(`正在寻找浮漂...`));
     let bobber = await findBobber(log);
 
     if(bobber) {
@@ -94,38 +96,36 @@ const runBot = async ({ bot, log, state, stats }, onError, wins) => {
 
     if (bobber) {
       failedCast = false;
-      log.ok(`Found the bobber!`);
+      log.ok(t(`找到浮漂！`));
       attempts = 0;
     } else {
       failedCast = true;
       stats.confused++;
-      log.err(`Can't find the bobber, recast.`);
+      log.err(t(`找不到浮漂，重新抛竿。`));
       if (++attempts == findBobber.maxAttempts) {
         if(dynamicThreshold.on && !dynamicThreshold.limit()) {
           dynamicThreshold();
           attempts = 0;
         } else {
-          throw new Error(
-            `Have tried ${findBobber.maxAttempts} attempts to find the bobber and failed: decrease the red color "threshold" value or change the fishing place.`
-          );
+          throw new Error(t(`已尝试 ${findBobber.maxAttempts} 次仍未找到浮漂：请降低红色“阈值”或更换钓鱼位置。`));
         }
       }
       continue;
     }
 
-    log.send(`Checking the hook...`);
+    log.send(t(`正在检查收杆时机...`));
     if ((bobber = await checkBobber(bobber, state))) {
       let isHooked = await hookBobber(bobber);
 
       if(bobber.missedIntentionally) {
         stats.misspurpose++;
-        log.warn(`Missed the fish on purpose!`);
+        log.warn(t(`已故意漏掉这条鱼！`));
         continue;
       }
 
       if (isHooked) {
         stats.caught++;
-        log.ok(`Caught ${typeof isHooked == `boolean` ? `the fish!` : isHooked}`);
+        log.ok(t(`已钓到${typeof isHooked == `boolean` ? `鱼！` : isHooked}`));
 
         await checkConfirm();
 
@@ -135,7 +135,7 @@ const runBot = async ({ bot, log, state, stats }, onError, wins) => {
 
     if (state.status == "working") {
       stats.miss++;
-      log.warn(`Missed the fish!`);
+      log.warn(t(`漏掉了鱼！`));
     }
   } while (state.status == "working");
 };

@@ -7,8 +7,9 @@ const createRedButtonZone = require("./redButtonZone.js");
 const {app} = require(`electron`);
 const Vec = require('../utils/vec.js');
 const nutMouse = require("../game/nut.js").mouse;
+const { t } = require("../ui/i18n.js");
 
-const { screen, Region, Point } = require("@nut-tree/nut-js");
+const { screen, Region, Point } = require("@nut-tree-fork/nut-js");
 
 let once = (fn, done) => (...args) => {
   if(!done) {
@@ -290,7 +291,7 @@ const createBot = (game, { config, settings }, winSwitch, state) => {
       if(config.ignorePreliminary) return;
 
       if (screenSize.x == -32000 && screenSize.y == -32000) {
-        throw new Error("The window is either in fullscreen mode or minimized. Switch to windowed or windowed(maximized).");
+        throw new Error(t("游戏窗口处于全屏或最小化状态。请切换为窗口模式或窗口化最大化模式。"));
       }
 
       if(settings.autoColor) {
@@ -309,7 +310,7 @@ const createBot = (game, { config, settings }, winSwitch, state) => {
           await screen.highlight(highlightRegion);
 
           throw new Error(
-            `Found ${settings.bobberColor == `red` ? `red` : `blue`} colors before casting. Change your Fishing Zone or increase the intensity value or change the fishing place.`
+            t(`抛竿前就检测到${settings.bobberColor == `red` ? `红色` : `蓝色`}。请调整钓鱼区域、提高强度值或更换钓鱼位置。`)
           );
         }
       }
@@ -403,7 +404,7 @@ const createBot = (game, { config, settings }, winSwitch, state) => {
     if (state.status == "initial") {
       await sleep(250);
       if (!config.ignorePreliminary && await notificationZone.check("error")) {
-        throw new Error(`Game error notification occured on casting fishing.`);
+        throw new Error(t(`抛竿时出现游戏错误提示。`));
       } else {
         state.status = "working";
       }
@@ -467,7 +468,7 @@ const createBot = (game, { config, settings }, winSwitch, state) => {
         switch(config.maxFishTimeAfter) {
           case `stop`: {
             throw new Error(
-              `Something is wrong. The bot had been checking the bobber for more than ${config.maxFishTime} ms. The server might be down or your character is dead.`
+              t(`出现异常。脚本检查浮漂的时间已超过 ${config.maxFishTime} 毫秒。服务器可能离线，或你的角色已死亡。`)
             );
           }
           case `recast`: {

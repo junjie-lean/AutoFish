@@ -52,6 +52,14 @@ class Settings {
     this.dom.addEventListener("change", saveSettings);
     this.dom.addEventListener('change', (event) => {
 
+      if(event.target.name == 'language') {
+        localStorage.setItem('language', event.target.value);
+        this.config.language = event.target.value;
+        this.onChange(this.config);
+        this.reRender();
+        return;
+      }
+
       if(event.target.name == 'game' && event.target.value == "LK Private") {
         ipcRenderer.send("ascension-warn");
       }

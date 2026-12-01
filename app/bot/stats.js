@@ -1,3 +1,5 @@
+const { t } = require("../ui/i18n.js");
+
 const getPercent = (value, total) => {
   return Math.ceil((value / (total || 1)) * 100 * 100) / 100;
 };
@@ -16,11 +18,11 @@ class Stats {
 
   show() {
     return [
-      `Total: ${this.total}`,
-      `Caught: ${this.caught} (${getPercent(this.caught, this.total)}%)`,
-      `Missed: ${this.miss} (${getPercent(this.miss, this.total)}%)`,
-      `Missed on purpose: ${this.misspurpose} (${getPercent(this.misspurpose, this.total)}%)`,
-      `Couldn't recognize: ${this.confused} (${getPercent(this.confused, this.total)}%)`
+      `${t("总计")}${this.total}`,
+      `${t("已钓到")}${this.caught} (${getPercent(this.caught, this.total)}%)`,
+      `${t("漏掉")}${this.miss} (${getPercent(this.miss, this.total)}%)`,
+      `${t("故意漏掉")}${this.misspurpose} (${getPercent(this.misspurpose, this.total)}%)`,
+      `${t("无法识别")}${this.confused} (${getPercent(this.confused, this.total)}%)`
     ];
   }
 }

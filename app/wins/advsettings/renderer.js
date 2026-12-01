@@ -2,6 +2,7 @@ const { ipcRenderer, shell } = require("electron");
 const elt = require("../../ui/utils/elt.js");
 const wrapInLabel = require("../../ui/utils/wrapInLabel.js");
 const keySupport = require("./../../utils/keySupport.js");
+const { t } = require("../../ui/i18n.js");
 
 const convertValue = (node) => {
   let value = node.value;
@@ -42,8 +43,8 @@ const renderHighlightPercent = ({highlightPercent}) => {
 };
 
 const renderMissOnPurposeRandomDelay = ({missOnPurposeRandomDelay, missOnPurpose}) => {
-  return elt(`div`, {"data-collection": `missOnPurposeRandomDelay`}, elt(`span`, {className: `option_text`}, `from:`),
-     elt('input', {type: `number`, name: `from`, value: missOnPurposeRandomDelay.from, disabled: !missOnPurpose}), elt(`span`, {className: `option_text`}, `to:`),
+  return elt(`div`, {"data-collection": `missOnPurposeRandomDelay`}, elt(`span`, {className: `option_text`}, t(`从：`)),
+     elt('input', {type: `number`, name: `from`, value: missOnPurposeRandomDelay.from, disabled: !missOnPurpose}), elt(`span`, {className: `option_text`}, t(`到：`)),
      elt('input', {type: `number`, name: `to`, value: missOnPurposeRandomDelay.to, disabled: !missOnPurpose}));
 };
 
@@ -58,8 +59,8 @@ const renderLikeHumanFineTune = ({likeHumanFineTune}) => {
 }
 
 const renderDelay = ({delay}) => {
-  return elt(`div`, {"data-collection": `delay`}, elt(`span`, {className: `option_text`}, `from:`),
-     elt('input', {type: `number`, name: `from`, value: delay.from}), elt(`span`, {className: `option_text`}, `to:`),
+  return elt(`div`, {"data-collection": `delay`}, elt(`span`, {className: `option_text`}, t(`从：`)),
+     elt('input', {type: `number`, name: `from`, value: delay.from}), elt(`span`, {className: `option_text`}, t(`到：`)),
      elt('input', {type: `number`, name: `to`, value: delay.to}));
 };
 
@@ -71,14 +72,14 @@ const renderDynamicThreshold = ({dynamicThreshold, dynamicThresholdValue}) => {
 
 
 const renderLogOutFor = ({logOutFor, logOut}) => {
-  return elt(`div`, {"data-collection": `logOutFor`}, elt(`span`, {className: `option_text`}, `from:`),
-     elt('input', {type: `number`, name: `from`, value: logOutFor.from, disabled: !logOut}), elt(`span`, {className: `option_text`}, `to:`),
+  return elt(`div`, {"data-collection": `logOutFor`}, elt(`span`, {className: `option_text`}, t(`从：`)),
+     elt('input', {type: `number`, name: `from`, value: logOutFor.from, disabled: !logOut}), elt(`span`, {className: `option_text`}, t(`到：`)),
      elt('input', {type: `number`, name: `to`, value: logOutFor.to, disabled: !logOut}));
 };
 
 const renderLogOutAfter = ({logOutAfter, logOut}) => {
-  return elt(`div`, {"data-collection": `logOutAfter`}, elt(`span`, {className: `option_text`}, `from:`),
-     elt('input', {type: `number`, name: `from`, value: logOutAfter.from, disabled: !logOut}), elt(`span`, {className: `option_text`}, `to:`),
+  return elt(`div`, {"data-collection": `logOutAfter`}, elt(`span`, {className: `option_text`}, t(`从：`)),
+     elt('input', {type: `number`, name: `from`, value: logOutAfter.from, disabled: !logOut}), elt(`span`, {className: `option_text`}, t(`到：`)),
      elt('input', {type: `number`, name: `to`, value: logOutAfter.to, disabled: !logOut}));
 };
 
@@ -89,9 +90,9 @@ const renderCloseLootDelay = ({closeLootDelay}) => {
 
 const renderCloseLoot = ({ closeLoot, whitelist }) => {
   return elt(`select`, {className: `closeLoot`, disabled: !whitelist, value: closeLoot, name: `closeLoot`},
-    elt(`option`, {selected: closeLoot == `mouse`, value: `mouse`}, `Mouse`),
-    elt(`option`, {selected: closeLoot == `esc`, value: `esc`}, `Escape`),
-    elt(`option`, {selected: closeLoot == `mouse+esc`, value: `mouse+esc`}, `Random: Mouse + Escape`),
+    elt(`option`, {selected: closeLoot == `mouse`, value: `mouse`}, t(`鼠标`)),
+    elt(`option`, {selected: closeLoot == `esc`, value: `esc`}, `Esc`),
+    elt(`option`, {selected: closeLoot == `mouse+esc`, value: `mouse+esc`}, t(`随机：鼠标 + Esc`)),
   );
 };
 
@@ -115,8 +116,8 @@ const renderLogOut = ({logOut}) => {
 };
 
 const renderLogOutEvery = ({logOutEvery, logOut}) => {
-  return elt(`div`, {"data-collection": `logOutEvery`}, elt(`span`, {className: `option_text`}, `from:`),
-     elt('input', {type: `number`, name: `from`, value: logOutEvery.from, disabled: !logOut}), elt(`span`, {className: `option_text`}, `to:`),
+  return elt(`div`, {"data-collection": `logOutEvery`}, elt(`span`, {className: `option_text`}, t(`从：`)),
+     elt('input', {type: `number`, name: `from`, value: logOutEvery.from, disabled: !logOut}), elt(`span`, {className: `option_text`}, t(`到：`)),
      elt('input', {type: `number`, name: `to`, value: logOutEvery.to, disabled: !logOut}));
 };
 
@@ -125,8 +126,8 @@ const renderMaxAttempts = ({ maxAttempts }) => {
 };
 
 const renderAfterHookDelay = ({sleepAfterHook, afterHookDelay}) => {
-  return elt(`div`, {"data-collection": `afterHookDelay`}, elt(`span`, {className: `option_text`}, `from:`),
-  elt('input', {type: `number`, name: `from`, value: afterHookDelay.from, disabled: !sleepAfterHook}), elt(`span`, {className: `option_text`}, `to:`),
+  return elt(`div`, {"data-collection": `afterHookDelay`}, elt(`span`, {className: `option_text`}, t(`从：`)),
+  elt('input', {type: `number`, name: `from`, value: afterHookDelay.from, disabled: !sleepAfterHook}), elt(`span`, {className: `option_text`}, t(`到：`)),
   elt('input', {type: `number`, name: `to`, value: afterHookDelay.to, disabled: !sleepAfterHook})
   );
 };
@@ -160,15 +161,15 @@ const renderRandomSleep = ({randomSleep}) => {
 };
 
 const renderRandomSleepEvery = ({randomSleepEvery, randomSleep}) => {
-  return elt(`div`, {"data-collection": `randomSleepEvery`}, elt(`span`, {className: `option_text`}, `from:`),
-  elt('input', {type: `number`, name: `from`, value: randomSleepEvery.from, disabled: !randomSleep}), elt(`span`, {className: `option_text`}, `to:`),
+  return elt(`div`, {"data-collection": `randomSleepEvery`}, elt(`span`, {className: `option_text`}, t(`从：`)),
+  elt('input', {type: `number`, name: `from`, value: randomSleepEvery.from, disabled: !randomSleep}), elt(`span`, {className: `option_text`}, t(`到：`)),
   elt('input', {type: `number`, name: `to`, value: randomSleepEvery.to, disabled: !randomSleep})
   );
 };
 
 const renderRandomSleepDelay = ({randomSleepDelay, randomSleep}) => {
-  return elt(`div`, {"data-collection": `randomSleepDelay`}, elt(`span`, {className: `option_text`}, `from:`),
-  elt('input', {type: `number`, name: `from`, value: randomSleepDelay.from, disabled: !randomSleep}), elt(`span`, {className: `option_text`}, `to:`),
+  return elt(`div`, {"data-collection": `randomSleepDelay`}, elt(`span`, {className: `option_text`}, t(`从：`)),
+  elt('input', {type: `number`, name: `from`, value: randomSleepDelay.from, disabled: !randomSleep}), elt(`span`, {className: `option_text`}, t(`到：`)),
   elt('input', {type: `number`, name: `to`, value: randomSleepDelay.to, disabled: !randomSleep})
   );
 };
@@ -183,8 +184,8 @@ const renderMissOnPurpose = ({missOnPurpose}) => {
 
 const renderMaxFishTimeAfter = ({ maxFishTimeAfter }) => {
   return elt(`select`, {className: `maxFishTimeAfter`, name: `maxFishTimeAfter`},
-    elt(`option`, {selected: maxFishTimeAfter == `stop`, value: `stop`}, `Stop`),
-    elt(`option`, {selected: maxFishTimeAfter == `recast`, value: `recast`}, `Recast`),
+    elt(`option`, {selected: maxFishTimeAfter == `stop`, value: `stop`}, t(`停止`)),
+    elt(`option`, {selected: maxFishTimeAfter == `recast`, value: `recast`}, t(`重新抛竿`)),
   );
 }
 
@@ -195,14 +196,14 @@ const renderMissOnPurposeRandom = ({missOnPurpose, missOnPurposeRandom}) => {
   if(missOnPurposeRandom.from < 0) missOnPurposeRandom.from = 0;
   if(missOnPurposeRandom.to < 0) missOnPurposeRandom.to = 0;
 
-  return elt(`div`, {"data-collection": `missOnPurposeRandom`}, elt(`span`, {className: `option_text`}, `from:`),
-     elt('input', {type: `number`, name: `from`, value: missOnPurposeRandom.from, disabled: !missOnPurpose}), elt(`span`, {className: `option_text`}, `to:`),
+  return elt(`div`, {"data-collection": `missOnPurposeRandom`}, elt(`span`, {className: `option_text`}, t(`从：`)),
+     elt('input', {type: `number`, name: `from`, value: missOnPurposeRandom.from, disabled: !missOnPurpose}), elt(`span`, {className: `option_text`}, t(`到：`)),
      elt('input', {type: `number`, name: `to`, value: missOnPurposeRandom.to, disabled: !missOnPurpose}));
 }
 
 const renderReactionDelay = ({reaction, reactionDelay}) => {
-  return elt(`div`, {"data-collection": `reactionDelay`}, elt(`span`, {className: `option_text`}, `from:`),
-  elt('input', {type: `number`, name: `from`, value: reactionDelay.from, disabled: !reaction}), elt(`span`, {className: `option_text`}, `to:`),
+  return elt(`div`, {"data-collection": `reactionDelay`}, elt(`span`, {className: `option_text`}, t(`从：`)),
+  elt('input', {type: `number`, name: `from`, value: reactionDelay.from, disabled: !reaction}), elt(`span`, {className: `option_text`}, t(`到：`)),
   elt('input', {type: `number`, name: `to`, value: reactionDelay.to, disabled: !reaction})
   );
 };
@@ -258,21 +259,21 @@ const renderMammothKeyDelay = () => {
 };
 
 const renderMammothSellDelay = () => {
-  return elt(`div`, null, elt(`span`, {className: `option_text`}, `from:`),
-  elt('input', {type: `number`, value: 2000, disabled: true}), elt(`span`, {className: `option_text`}, `to:`),
+  return elt(`div`, null, elt(`span`, {className: `option_text`}, t(`从：`)),
+  elt('input', {type: `number`, value: 2000, disabled: true}), elt(`span`, {className: `option_text`}, t(`到：`)),
   elt('input', {type: `number`,  value: 5000, disabled: true})
   );
 };
 
 const renderMammothApplyEvery= () => {
-  return elt(`div`, null, elt(`span`, {className: `option_text`}, `from:`),
-  elt('input', {type: `number`, value: 5, disabled: true}), elt(`span`, {className: `option_text`}, `to:`),
+  return elt(`div`, null, elt(`span`, {className: `option_text`}, t(`从：`)),
+  elt('input', {type: `number`, value: 5, disabled: true}), elt(`span`, {className: `option_text`}, t(`到：`)),
   elt('input', {type: `number`, value: 10, disabled: true})
   );
 };
 
 const renderMammothTraderName = () => {
-    return elt('input', {type: `text`, disabled: true, value: `Trader`});
+    return elt('input', {type: `text`, disabled: true, value: t(`商人`)});
 };
 
 const renderSoundDetection = () => {
@@ -288,7 +289,7 @@ const renderSoundDetectionRange = () => {
 
 
 const renderTmApiKey = () => {
-  return elt('div', null, elt('input', {type: `text`, disabled: true, value: ``, className: `tmApiKey`}), elt('input', {type: `button`, className: "dummy_button", value: `Connect`}));
+  return elt('div', null, elt('input', {type: `text`, disabled: true, value: ``, className: `tmApiKey`}), elt('input', {type: `button`, className: "dummy_button", value: t(`连接`)}));
 };
 
 const renderDetectWhisper = () => {
@@ -310,8 +311,8 @@ const renderRngMove = () => {
 };
 
 const renderRngMoveTimer = () => {
-  return elt(`div`, null, elt(`span`, {className: `option_text`}, `from:`),
-  elt('input', {type: `number`, className: `rngMoveTimer_from`, value: 2, disabled: true}), elt(`span`, {className: `option_text`}, `to:`),
+  return elt(`div`, null, elt(`span`, {className: `option_text`}, t(`从：`)),
+  elt('input', {type: `number`, className: `rngMoveTimer_from`, value: 2, disabled: true}), elt(`span`, {className: `option_text`}, t(`到：`)),
   elt('input', {type: `number`, value: 5, disabled: true})
   );
 }
@@ -340,8 +341,8 @@ const renderRngMoveDirLengthMax = () => {
 };
 
 const renderRngMoveDirLength = () => {
-  return elt(`div`, null, elt(`span`, {className: `option_text`}, `from:`),
-  elt('input', {type: `number`, className: `rngMoveTimer_from`, value: 100, disabled: true}), elt(`span`, {className: `option_text`}, `to:`),
+  return elt(`div`, null, elt(`span`, {className: `option_text`}, t(`从：`)),
+  elt('input', {type: `number`, className: `rngMoveTimer_from`, value: 100, disabled: true}), elt(`span`, {className: `option_text`}, t(`到：`)),
   elt('input', {type: `number`, value: 100, disabled: true})
   );
 };
@@ -356,7 +357,7 @@ const renderArduino = () => {
 
 const renderArduinoPort = () => {
     let select = elt(`select`, {disabled: true}, elt(`option`, null, 'COM1'));
-    return elt(`div`, null, select, elt(`input`, {type: `button`, className: "dummy_button",  value: `Connect`}));
+    return elt(`div`, null, select, elt(`input`, {type: `button`, className: "dummy_button",  value: t(`连接`)}));
 };
 
 const renderArduinoRate = () => {
@@ -375,7 +376,8 @@ const renderLikeHuman = ({likeHuman}) => {
 
 
 const renderFindBobberDirection = ({findBobberDirection, game}) => {
-  return elt(`select`, {name: `findBobberDirection`, disabled: game == `Vanilla (splash)`}, ...([`normal`, `reverse`, `center`].map(dir => elt(`option`, {value: dir, selected: findBobberDirection == dir}, dir.slice(0, 1).toUpperCase() + dir.slice(1)))))
+  const directionNames = {normal: t(`正向`), reverse: t(`反向`), center: t(`居中`)};
+  return elt(`select`, {name: `findBobberDirection`, disabled: game == `Vanilla (splash)`}, ...([`normal`, `reverse`, `center`].map(dir => elt(`option`, {value: dir, selected: findBobberDirection == dir}, directionNames[dir]))))
 };
 
 const renderAfterTimer = ({afterTimer, timer}) => {
@@ -385,7 +387,8 @@ const renderAfterTimer = ({afterTimer, timer}) => {
     `Quit`,
     `HS + Quit`
   ]
-  return elt('select', {value: afterTimer, name: "afterTimer", disabled: !timer}, ...options.map(option => elt(`option`, {value: option, selected: option == afterTimer}, option)));
+  const afterTimerNames = {Stop: t(`停止`), HS: t(`炉石`), Quit: t(`退出游戏`), "HS + Quit": t(`炉石 + 退出游戏`)};
+  return elt('select', {value: afterTimer, name: "afterTimer", disabled: !timer}, ...options.map(option => elt(`option`, {value: option, selected: option == afterTimer}, afterTimerNames[option])));
 };
 
 const renderHsKey = ({hsKey, afterTimer}) => {
@@ -407,8 +410,8 @@ const renderTimer = ({timer}) => elt('input', {type: 'checkbox', checked: timer,
 const renderTimerTime = ({timerTime, timer}) => {
   return elt(
     "input",
-    { type: "number", min: "0", value: timerTime, disabled: !timer, name: "timerTime", title: "Minutes"},
-    `(min)`
+    { type: "number", min: "0", value: timerTime, disabled: !timer, name: "timerTime", title: t("分钟")},
+    t(`(分钟)`)
   );
 };
 
@@ -434,8 +437,8 @@ const renderLuresApplyDelay = ({lures, luresDelayMin}) => {
 
 const renderFilterType = ({whitelist, filterType}) => {
   return elt(`select`, {name: `filterType`, className: `filterType`, disabled: !whitelist},
-    elt(`option`, {selected: filterType == `whitelist`, value: "whitelist"}, `Whitelist`),
-    elt(`option`, {selected: filterType == `blacklist`, value: "blacklist"}, `Blacklist`)
+    elt(`option`, {selected: filterType == `whitelist`, value: "whitelist"}, t(`白名单`)),
+    elt(`option`, {selected: filterType == `blacklist`, value: "blacklist"}, t(`黑名单`))
   );
 }
 
@@ -448,12 +451,12 @@ const renderFilterAtMouse = ({game, whitelist, atMouse}) => {
 
 const renderWhitelistLanguage = ({whitelist, whitelistLanguage}) => {
   let languages = [`eng`, `spa`, `spa_old`, `por`, `fra`, `deu`, `ita`, `chi_sim`, `chi_tra`, `kor`, `rus`];
-  let properLanguages = {eng: `English`, spa: "Spanish", spa_old: "Spanish Old", deu: "Deutsch", por: "Português", fra: "Français", ita: "Italiano", chi_sim: "Simplified Chinese", chi_tra: "Traditional Chinese", kor: "Korean", rus: "Russian"};
+  let properLanguages = {eng: t(`英语`), spa: t("西班牙语"), spa_old: t("西班牙语（旧）"), deu: t("德语"), por: t("葡萄牙语"), fra: t("法语"), ita: t("意大利语"), chi_sim: t("简体中文"), chi_tra: t("繁体中文"), kor: t("韩语"), rus: t("俄语")};
   return elt('select', {name: `whitelistLanguage`, className: `whitelistLanguage` , disabled: !whitelist}, ...languages.map(language => elt(`option`, {selected: whitelistLanguage == language, value: language}, `${properLanguages[language]}`)));
 }
 
 const renderWhitelistWords = ({whitelist, whitelistWords}) => {
-  return elt('textarea', {name:"whitelistWords", placeholder: `Red Salmon, Curcian Carp, Dragon Goby`, className: "whitelist_input", value: whitelistWords, disabled: !whitelist})
+  return elt('textarea', {name:"whitelistWords", placeholder: t(`红鲑鱼, 鲫鱼, 龙虾虎鱼`), className: "whitelist_input", value: whitelistWords, disabled: !whitelist})
 }
 
 const renderWhitelist = ({whitelist}) => {
@@ -464,7 +467,7 @@ const renderSpares = () => {
   return elt('input', {type: 'button', className: "dummy_button spares-addButton" });
 }
 const renderSparesOmitInitial = () => elt('input', {type: 'checkbox', disabled: true, checked: true})
-const renderCatchFishButton = ({catchFishButton}) => elt("select", {name: "catchFishButton"}, ...["right", "left", "middle"].map(button => elt('option', {selected: catchFishButton == button}, button)))
+const renderCatchFishButton = ({catchFishButton}) => elt("select", {name: "catchFishButton"}, ...["right", "left", "middle"].map(button => elt('option', {selected: catchFishButton == button}, {right: t(`右键`), left: t(`左键`), middle: t(`中键`)}[button])))
 
 const renderCheckChanges = ({checkChanges}) => elt('input', {type: 'checkbox', disabled: true, checked: false});
 const renderCheckChangesSens = ({checkChanges, checkChangesSens}) => {
@@ -475,15 +478,15 @@ const renderCheckChangesSens = ({checkChanges, checkChangesSens}) => {
 const renderCheckChangesInterval = ({checkChanges, checkChangesInterval}) => elt('input', {type: "number",  value: 1, disabled: !checkChanges});
 const renderCheckChangesIntervalAfter = ({checkChanges, checkChangesIntervalAfter}) => elt('input', {type: "number",  value: 3, disabled: !checkChanges});
 const renderCheckChangesSendImg = ({checkChanges, checkChangesSendImg}) => elt('input', {type: 'checkbox',  checked: true, disabled: !checkChanges});
-const renderCheckChangesDoAfter = ({checkChanges, checkChangesDoAfter}) => elt('select', { disabled: !checkChanges}, ...['nothing', 'stop', 'quit'].map(type => elt('option', {value: type, selected: true}, `${type[0].toUpperCase()}${type.slice(1)}`)))
+const renderCheckChangesDoAfter = ({checkChanges, checkChangesDoAfter}) => elt('select', { disabled: !checkChanges}, ...['nothing', 'stop', 'quit'].map(type => elt('option', {value: type, selected: true}, {nothing: t(`不操作`), stop: t(`停止`), quit: t(`退出`)}[type])))
 const renderCheckChangesIgnoreActions = ({checkChanges, checkChangesIgnoreActions}) => elt('input', {type: 'checkbox', disabled: !checkChanges, checked: true});
 const renderLibraryType = ({libraryType}) => elt('select', { name: "libraryType" }, ...['nut.js', 'keysender'].map(lib => elt('option', {selected: lib == libraryType}, lib)));
 
 
 const renderApplyFatigue = ({applyFatigue = false}) => elt('input', {name: "applyFatigue", type: "checkbox", checked: applyFatigue, disabled: true});
 const renderApplyFatigueEvery = ({applyFatigue = false, applyFatigueEvery = {from: 1, to: 5}}) => {
-  return elt(`div`, null , elt(`span`, {className: `option_text`}, `from:`),
-  elt('input', {type: `number`,  value: applyFatigueEvery.from, disabled: true}), elt(`span`, {className: `option_text`}, `to:`),
+  return elt(`div`, null , elt(`span`, {className: `option_text`}, t(`从：`)),
+  elt('input', {type: `number`,  value: applyFatigueEvery.from, disabled: true}), elt(`span`, {className: `option_text`}, t(`到：`)),
   elt('input', {type: `number`,  value: applyFatigueEvery.to, disabled: true})
   );
 };
@@ -507,195 +510,195 @@ const renderLogOutMacro = ({logOut, logOutUseMacro, logOutMacroKey}) => {
 
 const renderSettings = (config) => {
   return elt('section', {className: `settings settings_advSettings`},
-    elt(`p`, {className: `settings_header advanced_settings_header`}, `🛠️`), elt(`span`, {className: `advanced_settings_header_text`}, `General`),
+    elt(`p`, {className: `settings_header advanced_settings_header`}, `🛠️`), elt(`span`, {className: `advanced_settings_header_text`}, t(`常规`)),
   elt('div', {className: "settings_section"},
-  wrapInLabel(`Start Bot By Fishing Key`, renderStartByFishingKey(config), `Your Fishing Key (the same assigned in the bot) in the game will start the bot and you don't need to alt-tab to start it manually, you still need to stop it either by Stop Key or manually (the bot won't stop if you just move away as it happens in the game). Warning! The key you assigned for Fishing Key will be blocked on your machine and if used will start the bot. Turn this feature on only after you have configured all the settings.`),
+  wrapInLabel(t(`用钓鱼键启动脚本`), renderStartByFishingKey(config), t(`在游戏中按下你为脚本设置的钓鱼键即可启动脚本，无需 Alt+Tab 手动启动。你仍需通过停止键或手动停止（仅移开不会像游戏中那样自动停止）。警告！你为钓鱼键设置的按键将在本机被屏蔽，按下它会启动脚本。请在所有设置配置完成后再开启此功能。`)),
   wrapInLabel(
-    "Human-like Movement: ",
+    t("模拟人类移动： "),
     renderLikeHuman(config),
-    `The bot will move your mouse in a human way: random speed and with a slight random deviation in the movement. Otherwise it will move the mouse instantly, which might be a better option if you use a lot of windows.`
+    t(`脚本会以类似人类的方式移动鼠标：速度随机，并带有轻微的随机偏移。否则鼠标会瞬间移动，如果你使用很多窗口，这可能更合适。`)
   ),
-  wrapInLabel(`Human-like Accuracy: `, renderLikeHumanFineTune(config), `The bot will "fine-tune" the mouse position after moving to the bobber, imitating a human-like way of reaching the mouse-movement target position.`),
+  wrapInLabel(t(`模拟人类精度： `), renderLikeHumanFineTune(config), t(`脚本移动到浮漂后会对鼠标位置进行“微调”，模仿人类到达鼠标移动目标位置的方式。`)),
   wrapInLabel(
-    "Use Shift + Click: ",
+    t("使用 Shift + 点击： "),
     renderShiftClick(config),
-    `Use shift + click instead of Auto Loot. Check this option if you don't want to turn on Auto Loot option in the game. Your "Loot key" in the game should be assigned to shift.`
+    t(`使用 Shift + 点击代替自动拾取。如果你不想在游戏中开启自动拾取，请勾选此项。游戏中的“拾取键”应设置为 Shift。`)
   ),
-  wrapInLabel(`Auto-Confirm SB Items: `, renderCheckConfirm(config), `The bot will check for confirmation window after every catch and will auto-confirm soulbound items (even in AutoLoot mode).`),
-wrapInLabel(`Attempts Limit: `, renderMaxAttempts(config), `How many times the bot will fail finding bobber before stopping.`),
-  wrapInLabel(`Dynamic Threshold: `, renderDynamicThreshold(config), `ONLY FOR MANUAL MODE. After attempts limit the bot will dynamically change threshold by the provided value.`),
-  wrapInLabel(`Catch With Mouse Button: `, renderCatchFishButton(config), `Choose the button you want the bot to click when it wants to catch the fish.`),
+  wrapInLabel(t(`自动确认灵魂绑定物品： `), renderCheckConfirm(config), t(`脚本会在每次钓到鱼后检查确认窗口，并自动确认灵魂绑定物品（即使在自动拾取模式下）。`)),
+wrapInLabel(t(`尝试次数上限： `), renderMaxAttempts(config), t(`脚本在停止前允许多少次找不到浮漂。`)),
+  wrapInLabel(t(`动态阈值： `), renderDynamicThreshold(config), t(`仅用于手动模式。达到尝试次数上限后，脚本会按设定值动态调整阈值。`)),
+  wrapInLabel(t(`收杆鼠标按键： `), renderCatchFishButton(config), t(`选择脚本收杆时要点击的鼠标按键。`)),
   ),
 
-  elt(`p`, {className: `settings_header advanced_settings_header`}, `🖱️`), elt(`span`, {className: `advanced_settings_header_text`}, `Mouse & Keyboard`),
+  elt(`p`, {className: `settings_header advanced_settings_header`}, `🖱️`), elt(`span`, {className: `advanced_settings_header_text`}, t(`鼠标与键盘`)),
   elt('div', {className: "settings_section"},
-  wrapInLabel(`Random Mouse Speed: `, renderMouseMoveSpeed(config), `The bot will generate a random speed within the provided value. The higher the value the faster the bot moves the cursor. Works only if Like a human option is on.`),
-  wrapInLabel(`Random Mouse Curvature: `, renderMouseCurvature(config), `The bot will generate a random number within the provided value. The higher the value the stronger is the deviation of the movement. Works only if Like a human option is on.`),
-  wrapInLabel(`Highlight Bobber (%): `, renderHighlightPercent(config), `How often the bot should highlight the bobber before checking on it (if in your game the bobber become brigther or more colourfull after highlighting, then change this value to 100% if you don't care for randomness)`),
-  wrapInLabel(`Input Library: `, renderLibraryTypeInput(config), `Different ways of simulating keyboard and mouse actions.`),
-  wrapInLabel(`Mouse/Keyboard random delay (ms): `, renderDelay(config), `The bot will generate a random number between the provided values. The number is generated every time bot utilizes your mouse or keyboard and represents the delay between pressing/releasing of mouse/keyboard clicks and pressing.`),
+  wrapInLabel(t(`随机鼠标速度： `), renderMouseMoveSpeed(config), t(`脚本会在设定范围内随机生成速度。值越高，光标移动越快。仅在开启“模拟人类移动”时生效。`)),
+  wrapInLabel(t(`随机鼠标曲率： `), renderMouseCurvature(config), t(`脚本会在设定范围内随机生成数值。值越高，移动偏移越明显。仅在开启“模拟人类移动”时生效。`)),
+  wrapInLabel(t(`高亮浮漂概率（%）： `), renderHighlightPercent(config), t(`脚本在检查浮漂前高亮它的频率（如果高亮后游戏中的浮漂会变得更亮或颜色更鲜艳，而你不在意随机性，可将此值设为 100%）。`)),
+  wrapInLabel(t(`输入库： `), renderLibraryTypeInput(config), t(`模拟键盘和鼠标操作的不同方式。`)),
+  wrapInLabel(t(`鼠标/键盘随机延迟（毫秒）： `), renderDelay(config), t(`脚本会在设定范围内随机生成数值。每次使用鼠标或键盘时都会生成，表示按下/释放鼠标或键盘点击之间的延迟。`)),
   ),
 
-  elt("p", {className: 'settings_header advanced_settings_header'}, "🔎"),  elt(`span`, {className: `advanced_settings_header_text`}, `Filter`),
+  elt("p", {className: 'settings_header advanced_settings_header'}, "🔎"),  elt(`span`, {className: `advanced_settings_header_text`}, t(`过滤`)),
   elt(
     "div",
     { className: "settings_section" },
-    wrapInLabel("Use Filter: ",
+    wrapInLabel(t("启用过滤： "),
       renderWhitelist(config),
-      `The bot will loot only items in the whitelist. Before using, turn off AutoLoot in the game and set UI Scale to default. The names of the items must be exactly the same as in the game, separated by comma. `
+      t(`脚本只会拾取白名单中的物品。使用前请关闭游戏中的自动拾取，并将界面缩放设为默认。物品名称必须与游戏内完全一致，用逗号分隔。`)
     ),
-    wrapInLabel("Mode: ", renderFilterType(config), `Filter Mode will decide whether to pick or to ignore items in the list.`),
-    wrapInLabel("Language: ", renderWhitelistLanguage(config), `If it's the first time you using a language from the list, wait until the bot downloads the tesseract data for your language. `),
-    wrapInLabel(`Close Loot Window With: `, renderCloseLoot(config), `The bot will use mouse/esc or randomly one of them to close the loot window while filtering the loot.`),
-    wrapInLabel("Loot Window At Mouse: ", renderFilterAtMouse(config), `Loot window at mouse will tell the bot whether it should check the loot window at mouse or the default loot window at the left side of the screen.`),
+    wrapInLabel(t("模式： "), renderFilterType(config), t(`过滤模式决定是拾取列表中的物品还是忽略它们。`)),
+    wrapInLabel(t("语言： "), renderWhitelistLanguage(config), t(`如果你第一次使用列表中的某种语言，请等待脚本下载对应语言的 Tesseract 数据。`)),
+    wrapInLabel(t(`关闭拾取窗口方式： `), renderCloseLoot(config), t(`过滤拾取物品时，脚本会使用鼠标、Esc 或随机选择其中一种来关闭拾取窗口。`)),
+    wrapInLabel(t("拾取窗口在鼠标位置： "), renderFilterAtMouse(config), t(`“拾取窗口在鼠标位置”用于告知脚本应检查鼠标处的拾取窗口，还是屏幕左侧的默认拾取窗口。`)),
     wrapInLabel("", renderWhitelistWords(config))
   ),
 
-  elt(`p`, {className: `settings_header`}, `🖥️`), elt(`span`, {className: `advanced_settings_header_text`}, `Window`),
+  elt(`p`, {className: `settings_header`}, `🖥️`), elt(`span`, {className: `advanced_settings_header_text`}, t(`窗口`)),
   elt('div', {className: "settings_section"},
-  wrapInLabel(`Custom Window: `, renderCustomWindow(config), `If for some reason your game window isn't "World of Warcraft" you can choose a custom window from all the windows opened on your computer.`),
-  wrapInLabel(`Hide Bot After Start: `, renderHideWin(config), `The window of the bot will be hidden and you will be able to stop it only by using the stop key.`),
+  wrapInLabel(t(`自定义窗口： `), renderCustomWindow(config), t(`如果你的游戏窗口名称不是“World of Warcraft”，可以从电脑上所有已打开的窗口中选择一个自定义窗口。`)),
+  wrapInLabel(t(`启动后隐藏脚本窗口： `), renderHideWin(config), t(`脚本窗口将被隐藏，你只能通过停止键来停止它。`)),
   ),
 
-  elt(`p`, {className: `settings_header`}, `🎣`), elt(`span`, {className: `advanced_settings_header_text`}, `Lures`), elt(`a`, {href: `#`, style: `margin-left: 3px`, onclick: () => {shell.openExternal("https://github.com/jsbots/AutoFish#applying-lures-pushpin")}}, `(Guide)`),
+  elt(`p`, {className: `settings_header`}, `🎣`), elt(`span`, {className: `advanced_settings_header_text`}, t(`鱼饵`)), elt(`a`, {href: `#`, style: `margin-left: 3px`, onclick: () => {shell.openExternal("https://github.com/jsbots/AutoFish#applying-lures-pushpin")}}, t(`(指南)`)),
 elt('div', {className: "settings_section"},
 wrapInLabel(
-      "Use Lures: ",
+      t("使用鱼饵： "),
       renderLures(config),
-      `Check this option if you want to use fishing lures. If your game requires manual application of lures, use a macros for that and assign that macro to Lures Key option.`
+      t(`如果希望使用鱼饵，请勾选此项。如果你的游戏需要手动上鱼饵，请为此创建宏，并将该宏绑定到“鱼饵键”。`)
     ),
 wrapInLabel(
-  "Lures Key: ",
+  t("鱼饵键： "),
   renderLuresKey(config),
-  `Assign the same key you use for using fishing lures.`
+  t(`设置与游戏中使用鱼饵相同的按键。`)
 ),
 wrapInLabel(
-  "Reuse Lure (min): ",
+  t("鱼饵重复使用时间（分钟）： "),
   renderLuresApplyDelay(config),
-  `Fishing lures expiration time in minutes.`
+  t(`鱼饵的持续生效时间（分钟）。`)
 ),
-wrapInLabel(`Applying lures delay (ms):`, renderLuresDelay(config), `How much it takes the bot to apply the lure.`),
-wrapInLabel(`Omit Initial Application`, renderLuresOmitInitial(config), `Don't apply lures at the beggining, wait until timer elapses.`),
-wrapInLabel(`Auto-Confirm Lures:`, renderConfirmLures(config), `If you want the bot to apply lures earlier than they expire, some games might require confirmation for this. If on, the bot will auto-confirm in such cases. You can also use a macro for the same, in that case you don't need to turn on this option.`),
+wrapInLabel(t(`上鱼饵延迟（毫秒）：`), renderLuresDelay(config), t(`脚本使用鱼饵所需的时间。`)),
+wrapInLabel(t(`跳过首次上饵`), renderLuresOmitInitial(config), t(`开始时不上鱼饵，等待计时器结束。`)),
+wrapInLabel(t(`自动确认鱼饵：`), renderConfirmLures(config), t(`如果你希望脚本在鱼饵过期前提前重新上饵，某些游戏可能需要确认操作。开启后，脚本会在这种情况下自动确认。你也可以使用宏实现同样效果，那样就无需开启此选项。`)),
 ),
-elt(`p`, {className: `settings_header`}, `⏲️`), elt(`span`, {className: `advanced_settings_header_text`}, `Timer`),
+elt(`p`, {className: `settings_header`}, `⏲️`), elt(`span`, {className: `advanced_settings_header_text`}, t(`计时器`)),
 elt('div', {className: "settings_section"},
-wrapInLabel("Use Timer: ", renderTimer(config),`It's timer. It's too dificult to explain here, so you can ask AI what is it exactly.`),
-wrapInLabel("Time (min): ", renderTimerTime(config),`The bot will work for the given period of minutes.`),
-wrapInLabel("Do After Timer: ", renderAfterTimer(config),`What the bot should do after the timer elapses (you can set it in the main window)`),
-wrapInLabel("HS Key: ", renderHsKey(config), `A key your HS is assigned.`),
-wrapInLabel("HS Delay (sec): ", renderHsKeyDelay(config), `How long it take to use HS`),
-wrapInLabel("Shut Down Computer After Quitting: ", renderShutDown(config), `The bot will press Left Windows Key and launch command line, after that it will write shutdown -s -t 10 command which will shut down your computer in 10 seconds. `),
+wrapInLabel(t("启用计时器： "), renderTimer(config),t(`脚本会按设定的时间运行，时间到后执行指定操作。`)),
+wrapInLabel(t("时间（分钟）： "), renderTimerTime(config),t(`脚本将运行指定的分钟数。`)),
+wrapInLabel(t("计时结束后： "), renderAfterTimer(config),t(`计时器结束后的操作（也可在主窗口中设置）。`)),
+wrapInLabel(t("炉石键： "), renderHsKey(config), t(`设置为你的炉石按键。`)),
+wrapInLabel(t("炉石延迟（秒）： "), renderHsKeyDelay(config), t(`使用炉石所需的时间。`)),
+wrapInLabel(t("退出后关机： "), renderShutDown(config), t(`脚本会按下左 Windows 键并打开命令行，然后输入 shutdown -s -t 10 命令，在 10 秒后关闭电脑。`)),
 ),
 
 
-elt(`p`, {className: `settings_header`}, `🎯`), elt(`span`, {className: `advanced_settings_header_text`}, `Miss On Purpose`),
+elt(`p`, {className: `settings_header`}, `🎯`), elt(`span`, {className: `advanced_settings_header_text`}, t(`故意漏鱼`)),
 elt('div', {className: "settings_section"},
-  wrapInLabel(`Miss On Purpose: `, renderMissOnPurpose(config), `The bot will miss fish on purpose to simulate a human mistake. The value is % chance per cast that the bot will miss (it's not % of the whole session, so it might be drastically different).`),
-  wrapInLabel(`Random Miss On Purpose (per throw): (%)`, renderMissOnPurposeRandom(config), `The bot will generate a random number from the provided values. The number is generated every fishing session: so the next time you start the bot, it will be always different (randomly generated) between the given values.`),
-  wrapInLabel(`Miss On Purpose Delay: (sec) `, renderMissOnPurposeRandomDelay(config), `Random delay after which the bot will miss on purpuse. The bot will generate a random number from the provided values. The number is generated every fishing session: so the next time you start the bot, it will be always different (randomly generated) between the given values.`)
+  wrapInLabel(t(`故意漏鱼： `), renderMissOnPurpose(config), t(`脚本会故意漏掉鱼，以模拟人为失误。该值是每次抛竿时漏掉的概率百分比（不是整场会话的百分比，实际结果可能差异很大）。`)),
+  wrapInLabel(t(`随机故意漏鱼概率（每次抛竿，%）：`), renderMissOnPurposeRandom(config), t(`脚本会在设定范围内随机生成数值。每次钓鱼会话都会重新生成，因此下次启动脚本时，该值会始终不同（在设定范围内随机生成）。`)),
+  wrapInLabel(t(`故意漏鱼延迟（秒）： `), renderMissOnPurposeRandomDelay(config), t(`脚本故意漏鱼前的随机延迟。脚本会在设定范围内随机生成数值，每次钓鱼会话都会重新生成，因此下次启动脚本时该值会始终不同（在设定范围内随机生成）。`))
   ),
-  elt(`p`, {className: `settings_header`}, `🚪`),elt(`span`, {className: `advanced_settings_header_text`}, `Logging Out`),
+  elt(`p`, {className: `settings_header`}, `🚪`),elt(`span`, {className: `advanced_settings_header_text`}, t(`登录/登出`)),
   elt('div', {className: "settings_section"},
-  wrapInLabel(`Log Out/Log In:`, renderLogOut(config), `The bot will log out from the game after the given time, wait for a couple of minutes and log back to the game.`),
-  wrapInLabel(`Random Log Out Every: (min)`, renderLogOutEvery(config), `The bot will generate a random number from the provided values. The number is generated every time the bot logs out: so the next time the bot logs out, it will be always different (randomly generated).`),
-  wrapInLabel(`Random Log Out For: (sec)`, renderLogOutFor(config), `How long the bot should be stayed logged out. The bot will generate a random number from the provided values. The number is generated every time the bot logs out: so the next time the bot logs out, it will be always different (randomly generated).`),
-  wrapInLabel(`Random Log Out After: (sec)`, renderLogOutAfter(config), `How long the bot should wait before starting fishing again. The bot will generate a random number from the provided values. The number is generated every time the bot logs out: so the next time the bot logs out, it will be always different (randomly generated).`),
-  wrapInLabel(`Use Macro: `, renderLogOutMacro(config), `Use your own macro in the game instead of the bot typing /logout command.`),
+  wrapInLabel(t(`登出/重新登录：`), renderLogOut(config), t(`脚本会在指定时间后从游戏登出，等待几分钟后重新登录游戏。`)),
+  wrapInLabel(t(`随机登出间隔（分钟）：`), renderLogOutEvery(config), t(`脚本会在设定范围内随机生成数值。每次登出时都会重新生成，因此下次登出时该值会始终不同（随机生成）。`)),
+  wrapInLabel(t(`随机登出时长（秒）：`), renderLogOutFor(config), t(`脚本应保持登出状态的时间。脚本会在设定范围内随机生成数值，每次登出时都会重新生成，因此下次登出时该值会始终不同（随机生成）。`)),
+  wrapInLabel(t(`登出后等待（秒）：`), renderLogOutAfter(config), t(`脚本重新开始钓鱼前应等待的时间。脚本会在设定范围内随机生成数值，每次登出时都会重新生成，因此下次登出时该值会始终不同（随机生成）。`)),
+  wrapInLabel(t(`使用宏： `), renderLogOutMacro(config), t(`使用你在游戏中的宏，而不是由脚本输入 /logout 命令。`)),
   ),
-  elt(`p`, {className: `settings_header`}, `💤`), elt(`span`, {className: `advanced_settings_header_text`}, `Random Sleep`),
+  elt(`p`, {className: `settings_header`}, `💤`), elt(`span`, {className: `advanced_settings_header_text`}, t(`随机休息`)),
   elt('div', {className: "settings_section"},
-  wrapInLabel(`Random Sleep:`, renderRandomSleep(config), `The bot will sleep randomly from time to time for the random duration.`),
-  wrapInLabel(`Random Sleep Every (min):`, renderRandomSleepEvery(config), `The bot will generate a random number from the provided values. The number is generated every time the bot goes to sleep: so the next time the bot goes to sleep it will be always different (randomly generated).`),
-  wrapInLabel(`Random Sleep For (sec):`, renderRandomSleepDelay(config), `The bot will generate a random number from the provided values. The number is generated every time the bot goes to sleep: so the next time the bot goes to sleep it will be always different(randomly generated).`)
+  wrapInLabel(t(`随机休息：`), renderRandomSleep(config), t(`脚本会不时随机休息一段时间。`)),
+  wrapInLabel(t(`随机休息间隔（分钟）：`), renderRandomSleepEvery(config), t(`脚本会在设定范围内随机生成数值。每次休息时都会重新生成，因此下次休息时该值会始终不同（随机生成）。`)),
+  wrapInLabel(t(`随机休息时长（秒）：`), renderRandomSleepDelay(config), t(`脚本会在设定范围内随机生成数值。每次休息时都会重新生成，因此下次休息时该值会始终不同（随机生成）。`))
   ),
-  elt(`p`, {className: `settings_header`}, `💤`), elt(`span`, {className: `advanced_settings_header_text`}, `Reaction Time`),
+  elt(`p`, {className: `settings_header`}, `💤`), elt(`span`, {className: `advanced_settings_header_text`}, t(`反应时间`)),
 elt('div', {className: "settings_section"},
-  wrapInLabel(`Random Reaction:`, renderReaction(config), `Randomise reaction time before any action.`),
-  wrapInLabel(`Random Reaction delay (ms):`, renderReactionDelay(config), `The bot will generate a random number from the provided values. The number is generated every time the bot needs to move/press/click something: so the next time the bot uses your mouse/keyboard the reaction time will be always different(randomly generated)`)),
-  elt(`p`, {className: `settings_header`}, `💤`), elt(`span`, {className: `advanced_settings_header_text`}, `Sleep After Catch`),
+  wrapInLabel(t(`随机反应：`), renderReaction(config), t(`在每次操作前随机化反应时间。`)),
+  wrapInLabel(t(`随机反应延迟（毫秒）：`), renderReactionDelay(config), t(`脚本会在设定范围内随机生成数值。每次需要移动/按下/点击时都会重新生成，因此下次使用鼠标或键盘时反应时间会始终不同（随机生成）。`))),
+  elt(`p`, {className: `settings_header`}, `💤`), elt(`span`, {className: `advanced_settings_header_text`}, t(`钓后休息`)),
   elt('div', {className: "settings_section"},
-  wrapInLabel(`Sleep After Catch:`, renderSleepAfterHook(config), `The bot will sleep after it hooked the fish for the random duration.`),
-  wrapInLabel(`After Catch Random Delay (ms): `, renderAfterHookDelay(config), `The bot will generate a random number from the provided values. The number is generated every time the bot hooked the fish.`),
+  wrapInLabel(t(`钓后休息：`), renderSleepAfterHook(config), t(`脚本在钓到鱼后会随机休息一段时间。`)),
+  wrapInLabel(t(`钓后随机延迟（毫秒）： `), renderAfterHookDelay(config), t(`脚本会在设定范围内随机生成数值。每次钓到鱼时都会重新生成。`)),
   ),
 
-  elt(`p`, {className: `settings_header settings_header_premium`}, `🥱`), elt(`span`, {className: `advanced_settings_header_text`}, `Fatigue`),
+  elt(`p`, {className: `settings_header settings_header_premium`}, `🥱`), elt(`span`, {className: `advanced_settings_header_text`}, t(`疲劳`)),
   elt('div', {className: "settings_section settings_premium"},
-  wrapInLabel(`Apply Fatigue:`, renderApplyFatigue(config), `The bot will simulate fatigueness by decreasing all the delay values by given rate.`),
-  wrapInLabel(`Apply Fatigue Every (min):`, renderApplyFatigueEvery(config), `The bot will randomly apply fatigueness between the provided interval`),
-  wrapInLabel(`Fatigue Rate (%):`, renderApplyFatigueRate(config), `The rate value of fatigueness which will make all the delay values increase in geometric progression.`),
+  wrapInLabel(t(`启用疲劳：`), renderApplyFatigue(config), t(`脚本会按设定比例降低所有延迟值，以模拟疲劳状态。`)),
+  wrapInLabel(t(`疲劳间隔（分钟）：`), renderApplyFatigueEvery(config), t(`脚本会在设定区间内随机施加疲劳。`)),
+  wrapInLabel(t(`疲劳比例（%）：`), renderApplyFatigueRate(config), t(`疲劳比例值会使所有延迟值按等比增长。`)),
   ),
 
 
-elt(`p`, {className: `settings_header settings_header_premium`}, `🧙`),elt(`span`, {className: `advanced_settings_header_text`}, `Additional Actions`),
+elt(`p`, {className: `settings_header settings_header_premium`}, `🧙`),elt(`span`, {className: `advanced_settings_header_text`}, t(`附加操作`)),
 elt(`div`, {className: `settings_section settings_premium`},
-    wrapInLabel(`Omit Initial Application`, renderSparesOmitInitial(config), `Don't apply additional actions at the beggining, wait until timer elapses.`),
+    wrapInLabel(t(`跳过首次执行`), renderSparesOmitInitial(config), t(`开始时不要执行附加操作，等待计时器结束。`)),
   renderSpares(config)
 ),
 
-elt(`p`, {className: `settings_header settings_header_premium`}, `📲`),  elt(`span`, {className: `advanced_settings_header_text`}, `Remote Control`), elt(`span`, {className: `premium_lock`, id:`link`, url: `https://youtu.be/aKulvFK6ubg`}),
+elt(`p`, {className: `settings_header settings_header_premium`}, `📲`),  elt(`span`, {className: `advanced_settings_header_text`}, t(`远程控制`)), elt(`span`, {className: `premium_lock`, id:`link`, url: `https://youtu.be/aKulvFK6ubg`}),
 elt(`div`, {className: `settings_section settings_premium`},
-  wrapInLabel(`Telegram Token:`, renderTmApiKey(config), `Provide telegram token created by t.me/BotFather and press connect.`),
-  wrapInLabel(`Detect Whisper:`, renderDetectWhisper(config), `The bot will analyze Chat Zone for Whisper Threshold purple colors, if it finds any it will notifiy telegram bot you connected through token.`),
-  wrapInLabel(`Stop Bot And Quit At Whisper:`, renderQuitAtWhisper(config), `The bot will stop and quit when being whispered.`),
-  wrapInLabel(`Whisper Threshold:`, renderWhisperThreshold(config), `The intensity of purple color the bot will recognize as whispering.`),
+  wrapInLabel(t(`Telegram 令牌：`), renderTmApiKey(config), t(`填写由 t.me/BotFather 创建的 Telegram 令牌，然后点击“连接”。`)),
+  wrapInLabel(t(`检测密语：`), renderDetectWhisper(config), t(`脚本会分析聊天区域中的密语紫色阈值，如果检测到匹配颜色，会通过令牌连接的 Telegram 机器人通知你。`)),
+  wrapInLabel(t(`收到密语时停止并退出：`), renderQuitAtWhisper(config), t(`收到密语时，脚本会停止并退出。`)),
+  wrapInLabel(t(`密语阈值：`), renderWhisperThreshold(config), t(`脚本识别为密语的紫色强度。`)),
 ),
 
-elt(`p`, {className: `settings_header settings_header_premium`}, `🏃`), elt(`span`, {className: `advanced_settings_header_text`}, `Motion Detection`), elt(`span`, {className: `premium_lock`, id:`link`, url: `https://youtu.be/0FCvm75yl5U`}),
+elt(`p`, {className: `settings_header settings_header_premium`}, `🏃`), elt(`span`, {className: `advanced_settings_header_text`}, t(`动作检测`)), elt(`span`, {className: `premium_lock`, id:`link`, url: `https://youtu.be/0FCvm75yl5U`}),
 elt(`div`, {className: `settings_section settings_premium`},
-wrapInLabel('Use Motion Detection: ', renderCheckChanges(config), `The bot will detect changes within Detection Zone. The bot will notify you in Telegram if some movement happens within Detection Zone.`),
-wrapInLabel('Send Screenshot Of The Event To Telegram:', renderCheckChangesSendImg(config), `The bot will send a screenshot of what exactly triggered the event.`),
-wrapInLabel('Ignore My Actions:', renderCheckChangesIgnoreActions(config), `The bot will try to ignore time when you do something: cast, catch, move camera, log out and so on.`),
-wrapInLabel('Interval (sec): ', renderCheckChangesInterval(config), `The bot will check for motion every given interval value.`),
-wrapInLabel('Ignore Time After Event Occured (sec): ', renderCheckChangesIntervalAfter(config), `After some event happened how long to ignore all the events after. `),
-wrapInLabel('Do After Event: ', renderCheckChangesDoAfter(config), `What to do after the event occured.`),
-wrapInLabel('Sensitivity: ', renderCheckChangesSens(config), `Old good sensitivity value for a typical motion detection. Doesn't need an explanation, right?`),
+wrapInLabel('启用动作检测： ', renderCheckChanges(config), t(`脚本会检测检测区域内的变化。如果检测区域内发生移动，脚本会通过 Telegram 通知你。`)),
+wrapInLabel('将事件截图发送到 Telegram：', renderCheckChangesSendImg(config), t(`脚本会发送触发事件的具体截图。`)),
+wrapInLabel('忽略我的操作：', renderCheckChangesIgnoreActions(config), t(`脚本会尝试忽略你操作的时间：抛竿、收杆、转动镜头、登出等。`)),
+wrapInLabel('检测间隔（秒）： ', renderCheckChangesInterval(config), t(`脚本会按设定的间隔检查动作。`)),
+wrapInLabel('事件后忽略时间（秒）： ', renderCheckChangesIntervalAfter(config), t(`某个事件发生后，忽略后续事件的时间长度。`)),
+wrapInLabel('事件发生后： ', renderCheckChangesDoAfter(config), t(`事件发生后要执行的操作。`)),
+wrapInLabel('灵敏度： ', renderCheckChangesSens(config), t(`典型动作检测的灵敏度数值。`)),
 ),
 
-  elt(`p`, {className: `settings_header settings_header_premium`}, `🔊`), elt(`span`, {className: `advanced_settings_header_text`}, `Sound Detection`), elt(`span`, {className: `premium_lock`, id:`link`, url: `https://youtu.be/ZggOy8tA32A`}),
+  elt(`p`, {className: `settings_header settings_header_premium`}, `🔊`), elt(`span`, {className: `advanced_settings_header_text`}, t(`声音检测`)), elt(`span`, {className: `premium_lock`, id:`link`, url: `https://youtu.be/ZggOy8tA32A`}),
   elt('div', {className: "settings_section settings_premium"},
-  wrapInLabel(`Sound Detection: `, renderSoundDetection(config), `The bot will check the change of sound instead of the change of pixels when it should catch the fish.`),
-  wrapInLabel(`Sound Detection Range: `, renderSoundDetectionRange(config), `The strength of the noise created by jerking of the bobber`),
+  wrapInLabel(t(`声音检测： `), renderSoundDetection(config), t(`收杆时，脚本会检查声音变化而不是像素变化。`)),
+  wrapInLabel(t(`声音检测范围： `), renderSoundDetectionRange(config), t(`浮漂抖动产生的声音强度。`)),
   ),
 
-    elt(`p`, {className: `settings_header settings_header_premium`}, `🎮`), elt(`span`, {className: `advanced_settings_header_text`}, `Arduino Control`), elt(`span`, {className: `premium_lock`, id:`link`, url:`https://youtu.be/yE-qARS73oo`}),
+    elt(`p`, {className: `settings_header settings_header_premium`}, `🎮`), elt(`span`, {className: `advanced_settings_header_text`}, t(`Arduino 控制`)), elt(`span`, {className: `premium_lock`, id:`link`, url:`https://youtu.be/yE-qARS73oo`}),
       elt('div', {className: "settings_section settings_premium"},
-      wrapInLabel(`Use Arduino Board: `, renderArduino(config), `Using an Arduino Board will allow you to emulate a device in 100% hardware way: it will look like a real keyboard or mouse to the OS and the game. Check the guide on how to use an Arduino Board with AutoFish (Help -> Arduino Guide)`),
-      wrapInLabel(`COM Port: `, renderArduinoPort(config), `Choose the COM port of the Arduino Board connected to your computer and press Connect button.`),
-      wrapInLabel(`Bits Per Second: `, renderArduinoRate(config), `Don't change this value if you don't know what you are doing. The value should be the same as in Arduino Sketch provided in the guide (you can find it in the top of the sketch)`)
+      wrapInLabel(t(`使用 Arduino 开发板： `), renderArduino(config), t(`使用 Arduino 开发板可以 100% 以硬件方式模拟设备：对操作系统和游戏来说，它看起来就像真实的键盘或鼠标。请查看 AutoFish 使用 Arduino 开发板的指南（帮助 -> Arduino 指南）。`)),
+      wrapInLabel(t(`COM 端口： `), renderArduinoPort(config), t(`选择已连接到电脑的 Arduino 开发板 COM 端口，然后点击“连接”按钮。`)),
+      wrapInLabel(t(`比特率： `), renderArduinoRate(config), t(`如果你不清楚自己在做什么，请不要修改此值。该值应与指南中提供的 Arduino Sketch 保持一致（可在 Sketch 顶部找到）`))
       ),
 
-  elt(`p`, {className: `settings_header settings_header_premium`}, `🐘`), elt(`span`, {className: `advanced_settings_header_text`}, `Mount Selling`), elt(`span`, {className: `premium_lock`, id:`link`, url:`https://youtu.be/zY2LqAPszdg`}),
+  elt(`p`, {className: `settings_header settings_header_premium`}, `🐘`), elt(`span`, {className: `advanced_settings_header_text`}, t(`坐骑售卖`)), elt(`span`, {className: `premium_lock`, id:`link`, url:`https://youtu.be/zY2LqAPszdg`}),
   elt('div', {className: "settings_section settings_premium"},
-  wrapInLabel(`Use Mount for selling: `, renderMammoth(config), `You can summon a mammoth carrying traders during the fishing and then sell all the scrap to one of them using any addon for selling such scrap.`),
-  wrapInLabel(`Mount Key: `, renderMammothKey(config), `A key that will be used to summon a mammoth mount.`),
-  wrapInLabel(`Mount Key Delay(ms): `, renderMammothKeyDelay(config), `How long the bot will wait after summoning a mammoth mount.`),
-  wrapInLabel(`Mount Sell Delay(ms): `, renderMammothSellDelay(config), `How long it will take to sell all the scrap to a trader. The bot will generate a random number from the provided values. The number is generated every time the bot interacts with the trader: so the next time the bot interacts with the trader it will be always different (randomly generated).`),
-  wrapInLabel(`Mount Apply Every(min): `, renderMammothApplyEvery(config), `A randomly generated interval of summoning a mammoth mount. The bot will summon a mammoth and then generate a new random value between the provided ones.`),
-  wrapInLabel(`Mount Trader Name: `, renderMammothTraderName(config), `The bot will use /target trader_name command to target one of your traders. Check the name of one you want to use for trading and write it here. The bot will use interaction key for interaction with a trader, you can assign it in them main settings.`),
+  wrapInLabel(t(`使用坐骑售卖： `), renderMammoth(config), t(`你可以在钓鱼期间召唤载有商人的猛犸象，然后使用任意售卖插件将所有杂物卖给其中一位商人。`)),
+  wrapInLabel(t(`坐骑键： `), renderMammothKey(config), t(`用于召唤猛犸象坐骑的按键。`)),
+  wrapInLabel(t(`坐骑键延迟（毫秒）： `), renderMammothKeyDelay(config), t(`召唤猛犸象坐骑后脚本等待的时间。`)),
+  wrapInLabel(t(`坐骑售卖延迟（毫秒）： `), renderMammothSellDelay(config), t(`将所有杂物卖给商人所需的时间。脚本会在设定范围内随机生成数值，每次与商人交互时都会重新生成，因此下次与商人交互时该值会始终不同（随机生成）。`)),
+  wrapInLabel(t(`坐骑召唤间隔（分钟）： `), renderMammothApplyEvery(config), t(`召唤猛犸象坐骑的随机间隔。脚本会召唤猛犸象，然后在设定范围内生成新的随机值。`)),
+  wrapInLabel(t(`商人名称： `), renderMammothTraderName(config), t(`脚本会使用 /target 商人名称 命令选中你的一位商人。请确认你要用于交易的商人名称并填写在此处。脚本会使用交互键与商人交互，你可以在主设置中设置该按键。`)),
   ),
-  elt(`p`, {className: `settings_header settings_header_premium`}, `🤖`),elt(`span`, {className: `advanced_settings_header_text`}, `Random Movement`), elt(`span`, {className: `premium_lock`, id:`link`, url:`https://youtu.be/o1hU3fNn4uk`}),
+  elt(`p`, {className: `settings_header settings_header_premium`}, `🤖`),elt(`span`, {className: `advanced_settings_header_text`}, t(`随机移动`)), elt(`span`, {className: `premium_lock`, id:`link`, url:`https://youtu.be/o1hU3fNn4uk`}),
   elt('div', {className: "settings_section settings_premium"},
-  wrapInLabel(`Use Random Movement`, renderRngMove(config), `The bot will move your camera view and the character within the given x and y radius and within w, a, s, d keys (press/release) delay.`),
-  wrapInLabel(`Camera Movement Max (px):`, renderRngMoveRadiusMax(config), `Maximum radius the bot will randomly move your camera.`),
-  wrapInLabel(`Camera Movement Step (px):`, renderRngMoveRadiusStep(config), `Size of the step the bot will move your camera. The bot wil choose a random value between -value and +value and move your camera by the given value.`),
-  wrapInLabel(`Keys Moves Max:`, renderRngMoveDirLengthMax(config), `Maximum delay of how long the bot will press w, s, a, d keys.`),
-  wrapInLabel(`Balancing Time Every (min):`, renderRngMoveBalanceTime(config), `How often the bot should balance its position and camera direction to default values.`),
-  wrapInLabel(`Keys Moves Step:`, renderRngMoveDirLength(config), `Step delay of how long the bot will press w, s, a, d keys.`),
-  wrapInLabel(`Use Random Camera Every (min): `, renderRngMoveTimer(config), `How often the bot should use random camera view and character position.`),
+  wrapInLabel(t(`使用随机移动`), renderRngMove(config), t(`脚本会在给定的 x、y 半径内移动镜头和角色，并在 w、a、s、d 按键的按下/释放延迟范围内随机。`)),
+  wrapInLabel(t(`镜头移动范围（像素）：`), renderRngMoveRadiusMax(config), t(`脚本随机移动镜头的最大半径。`)),
+  wrapInLabel(t(`镜头移动步长（像素）：`), renderRngMoveRadiusStep(config), t(`脚本移动镜头的步长。脚本会在 -值 到 +值 之间随机选择，并按该值移动镜头。`)),
+  wrapInLabel(t(`按键移动最大值：`), renderRngMoveDirLengthMax(config), t(`脚本按下 w、s、a、d 键的最长延迟。`)),
+  wrapInLabel(t(`位置校正间隔（分钟）：`), renderRngMoveBalanceTime(config), t(`脚本将位置和镜头方向恢复为默认值的频率。`)),
+  wrapInLabel(t(`按键移动步长：`), renderRngMoveDirLength(config), t(`脚本按下 w、s、a、d 键的步长延迟。`)),
+  wrapInLabel(t(`随机镜头间隔（分钟）： `), renderRngMoveTimer(config), t(`脚本使用随机镜头视角和角色位置的频率。`)),
   ),
 
-  elt(`p`, {className: `settings_header settings_header_critical`}, `⚠️`), elt(`span`, {className: `advanced_settings_header_text`}, `Critical`),
+  elt(`p`, {className: `settings_header settings_header_critical`}, `⚠️`), elt(`span`, {className: `advanced_settings_header_text`}, t(`关键设置`)),
   elt('div', {className: "settings_section settings_critical"},
-  wrapInLabel(`Visual Library: `, renderLibraryType(config), `If something doesn't work with default library you can choose another one. Mind that keysender works only with dx11 and will be force for Multiple Fishing or Alt-Tab Fishing modes.`),
-  wrapInLabel(`Ignore Preliminary Checks:`, renderIgnorePreliminary(config), `The bot will ignore all the preliminary checks including notification errors.`),
-  wrapInLabel(`Loot Window Closing Delay (ms):`, renderCloseLootDelay(config), `How much does it take for the loot window to disappear after looting. If you use some special addons which turn off loot window completely, you can set this value to 0 to make the bot work faster.`),
-  wrapInLabel(`Max Check Time (sec):`, renderMaxFishTime(config), `Maximum time the bot will wait for the bobber to jerk before casting again.`),
-  wrapInLabel(`Do After Max Check Time:`, renderMaxFishTimeAfter(config), `What the bot should do if it reaches the maximum checking time.`),
-  config.game == `Vanilla (splash)` ? wrapInLabel(`Splash color: `, renderSplashColor(config), `Whitness of the splash effect: should be smaller at night and higher during the day. `) : ``,
-  wrapInLabel(`Bobber Check Interval (ms):`, renderCheckingDelay(config), `Every given value the bot checks the bobber for any movements. Use this option in addition to Bobber Sensitivity to find an optimal sensitivity.`),
-  wrapInLabel(`Cast Animation Delay (ms):`, renderCastDelay(config), `How long the bot will wait before starting to look for the bobber in the fishing zone. This value is related to appearing and casting animations.`),
-  wrapInLabel(`Looking For Bobber Direction:`, renderFindBobberDirection(config), `The direction how the bot will look for the bobber in the fishing zone. Normal means from left to right and from top to bottom, Reverse means from left to right and from bottom to top, Center means from the very center of the Fishing Zone to its borders.`),
+  wrapInLabel(t(`视觉库： `), renderLibraryType(config), t(`如果默认库无法正常工作，可以改用另一个。注意 keysender 仅支持 DX11，并且在多窗口钓鱼或 Alt-Tab 钓鱼模式下会被强制使用。`)),
+  wrapInLabel(t(`忽略预检查：`), renderIgnorePreliminary(config), t(`脚本会忽略所有预检查，包括通知错误。`)),
+  wrapInLabel(t(`拾取窗口关闭延迟（毫秒）：`), renderCloseLootDelay(config), t(`拾取后拾取窗口消失所需的时间。如果你使用的特殊插件完全关闭了拾取窗口，可以将此值设为 0，让脚本运行更快。`)),
+  wrapInLabel(t(`最长检查时间（秒）：`), renderMaxFishTime(config), t(`脚本在重新抛竿前等待浮漂抖动的最长时间。`)),
+  wrapInLabel(t(`超过最长检查时间后：`), renderMaxFishTimeAfter(config), t(`脚本达到最长检查时间后的操作。`)),
+  config.game == `Vanilla (splash)` ? wrapInLabel(t(`水花颜色： `), renderSplashColor(config), t(`水花特效的白色强度：夜间应较低，白天应较高。`)) : ``,
+  wrapInLabel(t(`浮漂检查间隔（毫秒）：`), renderCheckingDelay(config), t(`脚本每隔设定时间检查一次浮漂是否有动作。可结合“浮漂灵敏度”使用，以找到最佳灵敏度。`)),
+  wrapInLabel(t(`抛竿动画延迟（毫秒）：`), renderCastDelay(config), t(`脚本开始寻找钓鱼区域中的浮漂前等待的时间。该值与出现动画和抛竿动画有关。`)),
+  wrapInLabel(t(`寻找浮漂方向：`), renderFindBobberDirection(config), t(`脚本在钓鱼区域中寻找浮漂的方向。正向表示从左到右、从上到下；反向表示从左到右、从下到上；居中表示从钓鱼区域正中心向边缘搜索。`)),
 ),
 )
 }
@@ -704,21 +707,21 @@ const runApp = async () => {
   let config = await ipcRenderer.invoke("get-game-config");
   const settings = elt(`form`, {className: `advSettings_settings`}, renderSettings(config));
   const buttons = elt(`div`, {className: `buttons`},
-     elt('input', {type: `button`, value: `Ok`}),
-     elt('input', {type: `button`, value: `Cancel`}),
-     elt('input', {type: `button`, value: `Defaults`}))
+     elt('input', {type: `button`, name: `ok`, value: t(`确定`)}),
+     elt('input', {type: `button`, name: `cancel`, value: t(`取消`)}),
+     elt('input', {type: `button`, name: `defaults`, value: t(`默认值`)}))
 
   buttons.addEventListener(`click`, async (event) => {
-    if(event.target.value == 'Ok') {
+    if(event.target.name == 'ok') {
       gatherConfig();
       ipcRenderer.send('advanced-click', config);
     }
 
-    if(event.target.value == 'Cancel') {
+    if(event.target.name == 'cancel') {
       ipcRenderer.send('advanced-click');
     }
 
-    if(event.target.value == 'Defaults') {
+    if(event.target.name == 'defaults') {
       let defaultConfig = await ipcRenderer.invoke('advanced-defaults');
       settings.innerHTML = ``;
       config = defaultConfig;

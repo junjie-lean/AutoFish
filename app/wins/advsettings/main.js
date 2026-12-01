@@ -1,21 +1,22 @@
 const { BrowserWindow, ipcMain, dialog } = require("electron");
 const { readFileSync, writeFileSync } = require("fs");
 const path = require("path");
+const { t } = require("../../ui/i18n.js");
 
 const getJson = (path) => JSON.parse(readFileSync(path), "utf8");
 
 const showWarning = (win, warning, title) => {
   return result = dialog.showMessageBoxSync(win, {
     type: "warning",
-    title: `Warning!`,
+    title: `警告！`,
     message: warning,
-    buttons: [`Ok`]
+    buttons: [`确定`]
   });
 };
 
 const createAdvSettings = (appPath) => {
   let win = new BrowserWindow({
-    title: 'Advanced Settings',
+    title: t('高级设置'),
     width: 455,
     height: 627,
     show: false,
@@ -55,19 +56,19 @@ const createAdvSettings = (appPath) => {
   });
 
   ipcMain.on("unsupported-key-win", () => {
-    showWarning(win, `The key you pressed is not supported by AutoFish.`);
+    showWarning(win, `AutoFish 不支持你按下的按键。`);
   })
 
   ipcMain.on("lures-warn", () => {
-    showWarning(win, `Don't forget to make a macros as described in the Guide and assign it to the same key you have assigned for Lures Key.`);
+    showWarning(win, `别忘了按照指南创建宏，并将其绑定到你为“鱼饵键”设置的同一个按键。`);
   });
 
   ipcMain.on("start-by-fishing-key-warn", () => {
-      showWarning(win, `The key you assigned for Fishing Key will be blocked on your machine and if used will start the bot even if you are not in the game!\n\nTurn this feature on only after you have configured all the settings and turn it off before making any changes.`);
+      showWarning(win, `你为“钓鱼键”设置的按键将在本机被屏蔽，按下它会启动脚本，即使你不在游戏中！\n\n请在所有设置配置完成后再开启此功能，并在做任何修改前先关闭它。`);
   });
 
   ipcMain.on("whitelist-warn", () => {
-    showWarning(win, `Turn off AutoLoot option in the game.\n\nTurn off UI addons and UI scaling in the game.\n\nTurn on Open Loot Window at Mouse option in the game. (optional for Retail, Vanilla, Vanilla(splash), but if you do then check respective option in this section).\n\nBest works with standard resolutions like: 1366x768, 1920x1080 and 3840x2160.`);
+    showWarning(win, `请在游戏中关闭自动拾取（AutoLoot）。\n\n请关闭游戏中的界面插件和界面缩放。\n\n请开启“在鼠标位置打开拾取窗口”（正式服、原版、原版水花可选，如果开启请在本区域勾选对应选项）。\n\n建议使用标准分辨率，例如 1366x768、1920x1080 和 3840x2160。`);
   });
 
   ipcMain.handle("advanced-defaults", () => {

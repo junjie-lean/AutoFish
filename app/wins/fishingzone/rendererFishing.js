@@ -1,14 +1,15 @@
 const elt = require("../../ui/utils/elt.js");
+const { t } = require("../../ui/i18n.js");
 const { ipcRenderer } = require('electron');
-const buttonOk = elt(`div`, {className: `buttonOk`},  `Save`);
-const buttonCancel = elt(`div`, {className: `buttonCancel`}, `Cancel`);
+const buttonOk = elt(`div`, {className: `buttonOk`},  t(`保存`));
+const buttonCancel = elt(`div`, {className: `buttonCancel`}, t(`取消`));
 /*
 const buttonCheck = elt(`div`, {className: `buttonCheck`}, `Check`);
 */
 ipcRenderer.invoke(`fishingZone-bobberColor`)
 .then((color) => {
-  document.body.append(elt('p', {style: `font-size: 6vw; margin-bottom: 0; `}, `Water is ${color == `red` ? `blue` : `red`}`));
-  document.body.append(elt('p', {style: `font-size: 6vw`}, `Avoid elements with ${color} color!`));
+  document.body.append(elt('p', {style: `font-size: 6vw; margin-bottom: 0; `}, t(`水面为${color == `red` ? `蓝色` : `红色`}`)));
+  document.body.append(elt('p', {style: `font-size: 6vw`}, t(`请避开${color == `red` ? `红色` : `蓝色`}元素！`)));
 });
 
 
