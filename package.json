@@ -4,8 +4,10 @@
 	"description": "An easy-to-use fishing bot for games with wow-like fishing logic.",
 	"main": "./app/main.js",
 	"scripts": {
-		"start": "electron .",
+		"start": "node app/ui/react/entry.js --build && electron .",
 		"startf": "electron-forge start",
+		"build:ui": "node build-ui.js",
+		"dev:ui": "node build-ui.js --watch",
 		"test": "jest",
 		"package": "electron-forge package",
 		"premake": "node random.js",
@@ -29,9 +31,13 @@
 	"author": "jsbots",
 	"license": "MIT",
 	"dependencies": {
+		"@ant-design/icons": "^4.8.3",
 		"@nut-tree-fork/nut-js": "^4.2.6",
+		"antd": "^4.24.16",
 		"electron-squirrel-startup": "^1.0.0",
 		"jimp": "^0.16.1",
+		"react": "^18.3.1",
+		"react-dom": "^18.3.1",
 		"tesseract.js": "^5.0.2"
 	},
 	"optionalDependencies": {
@@ -45,6 +51,7 @@
 		"@electron-forge/maker-zip": "^6.0.4",
 		"electron": "^20.0.0",
 		"electron-rebuild": "^3.2.9",
+		"esbuild": "^0.19.12",
 		"eslint": "^8.43.0",
 		"jest": "^28.1.0",
 		"prettier": "^2.8.8"
