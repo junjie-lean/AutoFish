@@ -111,7 +111,7 @@ const SliderInput = ({ value, min = 0, max = 100, step = 1, disabled, onChange }
 );
 
 const Pair = ({ value, disabled, onChange, suffix }) => (
-  <Space size={4}>
+  <div className="adv-pair">
     <Text type="secondary">{t("从")}</Text>
     <InputNumber
       value={value.from}
@@ -129,7 +129,7 @@ const Pair = ({ value, disabled, onChange, suffix }) => (
       className="adv-number"
     />
     {suffix ? <Text type="secondary">{suffix}</Text> : null}
-  </Space>
+  </div>
 );
 
 const KeyInput = ({ value, disabled, onChange, name, activeKey, setActiveKey }) => {
@@ -694,12 +694,16 @@ const AdvSettings = () => {
 
   return (
     <div className="adv-app">
-      <div className="adv-header">
-        <Title level={4} className="adv-title">
-          {t("高级设置")}
-        </Title>
-        <Text type="secondary">{t("仅修改界面，所有设置与原有逻辑保持一致。")}</Text>
-      </div>
+      <header className="adv-header">
+        <div className="adv-heading">
+          <span className="adv-eyebrow">{t("AutoFish")}</span>
+          <Title level={4} className="adv-title">
+            {t("高级设置")}
+          </Title>
+          <Text type="secondary">{t("调整脚本的详细运行参数。")}</Text>
+        </div>
+        <span className="adv-badge">{t("精细控制")}</span>
+      </header>
         <Tabs
           items={tabs.map((tab) => ({ ...tab, label: t(tab.label) }))}
           className="adv-tabs"
@@ -718,7 +722,17 @@ const AdvSettings = () => {
 createRoot(document.body).render(
   <ConfigProvider
     autoInsertSpaceInButton={false}
-    theme={{ token: { colorPrimary: "#2f6feb", borderRadius: 8, fontSize: 12 } }}
+    theme={{
+      token: {
+        colorPrimary: "#1f6f68",
+        colorInfo: "#1f6f68",
+        colorSuccess: "#3fae8f",
+        colorWarning: "#d99a3e",
+        colorError: "#b4472f",
+        borderRadius: 8,
+        fontSize: 12,
+      },
+    }}
   >
     <AdvSettings />
   </ConfigProvider>
