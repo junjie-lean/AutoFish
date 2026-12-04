@@ -2,20 +2,16 @@
 <html>
   <head>
     <meta charset="UTF-8" />
-    <!-- https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP -->
     <meta
       http-equiv="X-Content-Security-Policy"
       content="default-src 'self'; script-src 'self'"
     />
     <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="../../ui/theme.css" />
   </head>
   <body class="zone">
-    <span id="chat-zone-title"></span>
-    <script>
-      document.getElementById("chat-zone-title").textContent =
-        localStorage.getItem("language") === "en" ? "Chat Zone" : "聊天区域";
-    </script>
+    <div class="zone-hud">
+      <div class="zone-title" id="chat-zone-title"></div>
+    </div>
     <script src="rendererChat.js"></script>
   </body>
 </html>

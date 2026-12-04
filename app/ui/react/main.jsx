@@ -1,533 +1,759 @@
-import React, { useEffect, useRef, useState } from 'react'
-import { createRoot } from 'react-dom/client'
+import React, { useEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
 import {
-	Button,
-	ConfigProvider,
-	Input,
-	Select,
-	Slider,
-	Switch,
-	Tag,
-	Tooltip,
-	Typography,
-} from 'antd'
+  Button,
+  ConfigProvider,
+  InputNumber,
+  Select,
+  Slider,
+  Switch,
+  Tooltip,
+} from "antd";
 import {
-	DownOutlined,
-	EnvironmentOutlined,
-	LockOutlined,
-	PlayCircleFilled,
-	QuestionCircleOutlined,
-	SettingOutlined,
-	StopFilled,
-	UpOutlined,
-} from '@ant-design/icons'
-import 'antd/dist/antd.css'
-import './styles.css'
-import { GAME_NAMES, getLang, invoke, on, send, t } from './shared.js'
+  AimOutlined,
+  BulbOutlined,
+  ClearOutlined,
+  ControlOutlined,
+  DownOutlined,
+  GlobalOutlined,
+  PauseCircleFilled,
+  PlayCircleFilled,
+  QuestionCircleOutlined,
+  RadarChartOutlined,
+  SettingOutlined,
+  ThunderboltOutlined,
+  UpOutlined,
+} from "@ant-design/icons";
+import "antd/dist/antd.css";
+import "./styles.css";
+import {
+  GAME_NAMES,
+  formatKeyLabel,
+  getLang,
+  getThemeMode,
+  invoke,
+  on,
+  send,
+  setThemeMode,
+  t,
+} from "./shared.js";
 
-const { Text } = Typography
+const keySupport = require("../../utils/keySupport.js");
 
 const GAMES = [
-	'Retail',
-	'Cata Classic',
-	'Classic',
-	'Leg',
-	'MoP',
-	'Cata',
-	'LK Private',
-	'TBC',
-	'Vanilla',
-	'Vanilla (splash)',
-]
+  "Retail",
+  "Cata Classic",
+  "Classic",
+  "Leg",
+  "MoP",
+  "Cata",
+  "LK Private",
+  "TBC",
+  "Vanilla",
+  "Vanilla (splash)",
+];
 
-const Field = ({ label, hint, children, extra, full }) => (
-	<div className={`af-field ${full ? 'af-field-full' : ''}`}>
-		<div className='af-field-label'>
-			<span>{label}</span>
-			{hint ? (
-				<Tooltip title={hint} placement='topLeft'>
-					<QuestionCircleOutlined className='af-hint' />
-				</Tooltip>
-			) : null}
-		</div>
-		<div className='af-field-control'>
-			{children}
-			{extra}
-		</div>
-	</div>
-)
+// 格式化秒表时间 mm:ss
+const formatElapsed = (seconds) => {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+};
 
-const RangeField = ({
-	label,
-	hint,
-	value,
-	disabled,
-	onChange,
-	min = 0,
-	max = 100,
-	step = 1,
-	suffix,
+// 拆分日志行中的时间戳与正文，提升日志可读性
+const parseLogLine = (text) => {
+  if (typeof text !== "string") return { time: "", body: String(text || "") };
+  const match = text.match(/^(\[\d{1,2}:\d{1,2}:\d{1,2}\])\s*(.*)$/);
+  if (!match) return { time: "", body: text };
+  return { time: match[1], body: match[2] };
+};
+
+// 将底层日志颜色名映射到主题友好的语义类名
+const getLogToneClass = (type) => {
+  if (type === "green") return "is-ok";
+  if (type === "orange") return "is-warn";
+  if (type === "red") return "is-err";
+  return "is-info";
+};
+
+// 自定义声呐浮漂 SVG 图标
+const SonarLogo = ({ running }) => (
+  <div className={`af-sonar-badge ${running ? "is-running" : ""}`}>
+    <svg
+      viewBox="0 0 28 28"
+      width="22"
+      height="22"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle
+        cx="14"
+        cy="14"
+        r="11"
+        stroke="currentColor"
+        strokeOpacity="0.24"
+        strokeWidth="1.5"
+      />
+      <circle
+        cx="14"
+        cy="14"
+        r="6.5"
+        stroke="currentColor"
+        strokeOpacity="0.45"
+        strokeWidth="1.4"
+      />
+      <path
+        d="M14 5.5V9M14 19V22.5M5.5 14H9M19 14H22.5"
+        stroke="currentColor"
+        strokeOpacity="0.55"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+      <circle cx="14" cy="14" r="3" fill="currentColor" />
+    </svg>
+  </div>
+);
+
+// 机械键帽式按键绑定组件
+const KeycapRecorder = ({
+  label,
+  hint,
+  value,
+  active,
+  disabled,
+  extra,
+  onStartListen,
+  onStopListen,
 }) => (
-	<Field label={label} hint={hint}>
-		<div className='af-range'>
-			<Slider
-				min={min}
-				max={max}
-				step={step}
-				value={value}
-				disabled={disabled}
-				onChange={onChange}
-				className='af-range-slider'
-			/>
-			<Input
-				type='number'
-				value={value}
-				disabled={disabled}
-				onChange={e => onChange && onChange(Number(e.target.value) || 0)}
-				className='af-number'
-			/>
-			{suffix ? <Text type='secondary'>{suffix}</Text> : null}
-		</div>
-	</Field>
-)
+  <div
+    className={`af-key-card ${disabled ? "is-disabled" : ""} ${
+      active ? "is-recording" : ""
+    }`}
+  >
+    <div className="af-key-card-head">
+      <span className="af-key-card-label">
+        <span>{label}</span>
+        {hint ? (
+          <Tooltip title={hint} placement="top">
+            <QuestionCircleOutlined className="af-hint" />
+          </Tooltip>
+        ) : null}
+      </span>
+      {extra}
+    </div>
+    <button
+      type="button"
+      disabled={disabled}
+      className={`af-keycap ${active ? "is-listening" : ""}`}
+      title={disabled ? undefined : t("点击绑定按键")}
+      onClick={() => {
+        if (!disabled) onStartListen();
+      }}
+      onBlur={() => {
+        if (active) onStopListen();
+      }}
+    >
+      <span className="af-keycap-face">
+        {active ? t("按键录制中...") : formatKeyLabel(value)}
+      </span>
+    </button>
+  </div>
+);
 
-const PairField = ({ label, hint, value, disabled, onChange, suffix }) => (
-	<Field label={label} hint={hint}>
-		<div className='af-pair'>
-			<Text type='secondary'>{t('从')}</Text>
-			<Input
-				type='number'
-				value={value.from}
-				disabled={disabled}
-				onChange={e => onChange({ ...value, from: Number(e.target.value) || 0 })}
-				className='af-number'
-			/>
-			<Text type='secondary'>{t('到')}</Text>
-			<Input
-				type='number'
-				value={value.to}
-				disabled={disabled}
-				onChange={e => onChange({ ...value, to: Number(e.target.value) || 0 })}
-				className='af-number'
-			/>
-			{suffix ? <Text type='secondary'>{suffix}</Text> : null}
-		</div>
-	</Field>
-)
+// 滑块与数字联动行组件
+const MetricSliderRow = ({
+  label,
+  hint,
+  value,
+  min,
+  max,
+  disabled,
+  isAuto,
+  onChange,
+}) => (
+  <div className={`af-metric-row ${disabled ? "is-auto-locked" : ""}`}>
+    <div className="af-metric-head">
+      <div className="af-metric-label">
+        <span>{label}</span>
+        {hint ? (
+          <Tooltip title={hint} placement="topLeft">
+            <QuestionCircleOutlined className="af-hint" />
+          </Tooltip>
+        ) : null}
+      </div>
+      <div className="af-metric-meta">
+        {isAuto ? <span className="af-auto-pill">{t("自动")}</span> : null}
+        <InputNumber
+          min={min}
+          max={max}
+          value={value}
+          disabled={disabled}
+          controls={false}
+          size="small"
+          className="af-metric-number"
+          onChange={(val) => onChange(Number(val) || min)}
+        />
+      </div>
+    </div>
+    <Slider
+      min={min}
+      max={max}
+      value={value}
+      disabled={disabled}
+      tooltip={{ open: false }}
+      className="af-metric-slider"
+      onChange={onChange}
+    />
+  </div>
+);
 
 const App = () => {
-	const [config, setConfig] = useState(null)
-	const [collapsed, setCollapsed] = useState(false)
-	const [running, setRunning] = useState(false)
-	const [logs, setLogs] = useState([])
-	const [listeningKey, setListeningKey] = useState(null)
-	const configRef = useRef(config)
-	const runningRef = useRef(running)
-	const logEndRef = useRef(null)
-	const lastRunningRef = useRef(false)
+  const [config, setConfig] = useState(null);
+  const [collapsed, setCollapsed] = useState(false);
+  const [running, setRunning] = useState(false);
+  const [logs, setLogs] = useState([]);
+  const [listeningKey, setListeningKey] = useState(null);
+  const [version, setVersion] = useState("2.8.3");
+  const [elapsedSec, setElapsedSec] = useState(0);
+  const [themeMode, setTheme] = useState(() => {
+    const initial = getThemeMode();
+    setThemeMode(initial);
+    return initial;
+  });
 
-	configRef.current = config
-	runningRef.current = running
+  const configRef = useRef(config);
+  const runningRef = useRef(running);
+  const logEndRef = useRef(null);
+  const lastRunningRef = useRef(false);
 
-	useEffect(() => {
-		invoke('get-settings').then(setConfig)
-		send('onload')
-		const offs = [
-			on('log-data', data => setLogs(prev => [...prev.slice(-99), data])),
-			on('set-game', game => setConfig(prev => (prev ? { ...prev, game } : prev))),
-			on('stop-bot', () => {
-				if (!lastRunningRef.current) return
-				lastRunningRef.current = false
-				setRunning(false)
-			}),
-		]
-		return () => offs.forEach(off => off())
-	}, [])
+  configRef.current = config;
+  runningRef.current = running;
 
-	useEffect(() => {
-		if (logEndRef.current) logEndRef.current.scrollTop = logEndRef.current.scrollHeight
-	}, [logs])
+  // 初始化设置读取与主进程事件订阅
+  useEffect(() => {
+    invoke("get-settings").then(setConfig);
+    send("onload");
+    const offs = [
+      on("log-data", (data) => setLogs((prev) => [...prev.slice(-149), data])),
+      on("set-game", (game) =>
+        setConfig((prev) => (prev ? { ...prev, game } : prev))
+      ),
+      on("set-version", (ver) => {
+        if (ver) setVersion(ver);
+      }),
+      on("start-by-fishing-key", () => {
+        if (runningRef.current) return;
+        setRunning(true);
+        lastRunningRef.current = true;
+        send("start-bot");
+      }),
+      on("stop-bot", () => {
+        if (!lastRunningRef.current) return;
+        lastRunningRef.current = false;
+        setRunning(false);
+      }),
+    ];
+    return () => offs.forEach((off) => off());
+  }, []);
 
-	const patch = partial => {
-		setConfig(prev => {
-			if (!prev) return prev
-			const next = { ...prev, ...partial }
-			send('save-settings', next)
-			return next
-		})
-	}
+  // 多窗口主题同步监听
+  useEffect(() => {
+    const onStorage = (event) => {
+      if (event.key === "af-theme") {
+        const next = getThemeMode();
+        setTheme(next);
+        setThemeMode(next);
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
-	const patchSensitivity = value => {
-		setConfig(prev => {
-			if (!prev) return prev
-			const next = {
-				...prev,
-				bobberSensitivity: { ...prev.bobberSensitivity, [prev.game]: value },
-			}
-			send('save-settings', next)
-			return next
-		})
-	}
+  // 运行时秒表计时器（仅前端展示）
+  useEffect(() => {
+    if (!running) {
+      setElapsedSec(0);
+      return;
+    }
+    const startedAt = Date.now();
+    const timer = setInterval(() => {
+      setElapsedSec(Math.floor((Date.now() - startedAt) / 1000));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [running]);
 
-	const toggle = () => {
-		const next = !runningRef.current
-		setRunning(next)
-		lastRunningRef.current = next
-		send(next ? 'start-bot' : 'stop-bot')
-	}
+  // 日志自动滚动到底部
+  useEffect(() => {
+    if (logEndRef.current)
+      logEndRef.current.scrollTop = logEndRef.current.scrollHeight;
+  }, [logs]);
 
-	const toggleCollapsed = () => {
-		const next = !collapsed
-		setCollapsed(next)
-		send('resize-win', next ? { width: 341, height: 395 } : { width: 341, height: 678 })
-	}
+  const patch = (partial) => {
+    setConfig((prev) => {
+      if (!prev) return prev;
+      const next = { ...prev, ...partial };
+      send("save-settings", next);
+      return next;
+    });
+  };
 
-	useEffect(() => {
-		const onKeyDown = event => {
-			if (!listeningKey) return
-			event.preventDefault()
-			const key = event.key === ' ' ? 'space' : event.key
-			const normalized = key[0] ? key[0].toLowerCase() + key.slice(1) : key
-			const supported = require('../../utils/keySupport.js').isSupported(normalized)
-			if (supported) {
-				patch({ [listeningKey]: normalized })
-			} else {
-				send('unsupported-key')
-			}
-			setListeningKey(null)
-		}
-		window.addEventListener('keydown', onKeyDown)
-		return () => window.removeEventListener('keydown', onKeyDown)
-	}, [listeningKey, config])
+  const patchSensitivity = (value) => {
+    setConfig((prev) => {
+      if (!prev) return prev;
+      const next = {
+        ...prev,
+        bobberSensitivity: { ...prev.bobberSensitivity, [prev.game]: value },
+      };
+      send("save-settings", next);
+      return next;
+    });
+  };
 
-	if (!config) return null
+  const toggleRun = () => {
+    const next = !runningRef.current;
+    setRunning(next);
+    lastRunningRef.current = next;
+    send(next ? "start-bot" : "stop-bot");
+  };
 
-	const game = config.game
-	const isSplash = game === 'Vanilla (splash)'
-	const retailLike = ['Retail', 'Classic', 'Cata Classic'].includes(game)
-	const sensitivity = config.bobberSensitivity[game]
-	const sensMax = game === 'Retail' || isSplash ? 30 : 10
-	const effectiveAutoTh = isSplash ? false : config.autoTh
-	const effectiveAutoSens = isSplash ? false : config.autoSens
-	const bobberColorName = config.bobberColor === 'red' ? '红色' : '蓝色'
+  const toggleCollapsed = () => {
+    const next = !collapsed;
+    setCollapsed(next);
+    send(
+      "resize-win",
+      next ? { width: 396, height: 268 } : { width: 396, height: 716 }
+    );
+  };
 
-	// const versionFooter = (
-	// 	<div className='af-footer'>
-	// 		<Text type='secondary'>ver. 2.8.3 Public | </Text>
-	// 		<a onClick={() => send('open-link-donate')}>AutoFish Premium</a>
-	// 		<img src='img/premium.png' className='af-premium-icon' alt='' />
-	// 	</div>
-	// )
+  const toggleTheme = () => {
+    const next = themeMode === "dark" ? "light" : "dark";
+    setTheme(next);
+    setThemeMode(next);
+  };
 
-	const keyInput = name => (
-		<Input
-			readOnly
-			value={config[name]}
-			className={`af-key ${listeningKey === name ? 'af-key-active' : ''}`}
-			onClick={() => setListeningKey(name)}
-			onFocus={() => setListeningKey(name)}
-		/>
-	)
+  const toggleLang = () => {
+    const next = getLang() === "en" ? "zh" : "en";
+    localStorage.setItem("language", next);
+    patch({ language: next });
+    window.location.reload();
+  };
 
-	return (
-		<div className='af-app'>
-			<header className='af-masthead'>
-				<div className='af-brand'>
-					<div className='af-logo' />
-					<div className='af-brand-meta'>
-						<span className='af-brand-name'>{t('自动钓鱼助手')}</span>
-						<span className={`af-status ${running ? 'is-running' : ''}`}>
-							<i />
-							{running ? t('运行中') : t('待机')}
-						</span>
-					</div>
-				</div>
-				<div className='af-masthead-actions'>
-					<Button
-						type='text'
-						size='small'
-						icon={<SettingOutlined />}
-						className='af-toolbar-btn af-toolbar-settings'
-						title={t('配置')}>
-						{t('配置')}
-					</Button>
-					<Button
-						type='text'
-						size='small'
-						icon={collapsed ? <DownOutlined /> : <UpOutlined />}
-						className='af-toolbar-btn'
-						onClick={toggleCollapsed}
-					/>
-				</div>
-			</header>
+  // 全局按键捕获逻辑
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (!listeningKey) return;
+      event.preventDefault();
+      const key = event.key === " " ? "space" : event.key;
+      const normalized = key[0] ? key[0].toLowerCase() + key.slice(1) : key;
+      const supported = keySupport.isSupported(normalized);
+      if (supported) {
+        patch({ [listeningKey]: normalized });
+      } else {
+        send("unsupported-key");
+      }
+      setListeningKey(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [listeningKey, config]);
 
-			{!collapsed && (
-				<>
-					<div className='af-card af-grid-2' data-label={t('基础配置')}>
-						<Field label={t('游戏版本')} hint={t('选择你希望脚本运行的游戏版本。')}>
-							<Select
-								value={game}
-								onChange={value => {
-									patch({ game: value })
-									if (value === 'LK Private') send('ascension-warn')
-									if (value === 'Vanilla (splash)') send('splash-warn')
-								}}
-								className='af-select-wide'
-								popupClassName='af-dropdown'>
-								<Select.OptGroup label={t('官方服务器')}>
-									{GAMES.slice(0, 3).map(name => (
-										<Select.Option key={name} value={name}>
-											{t(GAME_NAMES[name])}
-										</Select.Option>
-									))}
-								</Select.OptGroup>
-								{/* <Select.OptGroup label={t('私服')}>
-									{GAMES.slice(3).map(name => (
-										<Select.Option key={name} value={name}>
-											{t(GAME_NAMES[name])}
-										</Select.Option>
-									))}
-								</Select.OptGroup> */}
-							</Select>
-						</Field>
+  if (!config) return null;
 
-						<Field label={t('语言：')}>
-							<Select
-								value={getLang()}
-								className='af-select-wide'
-								onChange={value => {
-									localStorage.setItem('language', value)
-									patch({ language: value })
-									window.location.reload()
-								}}
-								options={[
-									{ value: 'zh', label: '中文' },
-									{ value: 'en', label: 'English' },
-								]}
-							/>
-						</Field>
+  const game = config.game;
+  const isSplash = game === "Vanilla (splash)";
+  const retailLike = ["Retail", "Classic", "Cata Classic"].includes(game);
+  const sensitivity = config.bobberSensitivity[game];
+  const sensMax = game === "Retail" || isSplash ? 30 : 10;
+  const effectiveAutoTh = isSplash ? false : config.autoTh;
+  const effectiveAutoSens = isSplash ? false : config.autoSens;
+  const effectiveAutoColor =
+    config.autoColor &&
+    effectiveAutoTh &&
+    !isSplash &&
+    config.checkLogic !== "pixelmatch";
+  const bobberColorName = config.bobberColor === "red" ? "红色" : "蓝色";
+  const currentLang = getLang();
 
-						<Field
-							label={t('钓鱼键：')}
-							hint={t(
-								'设置与游戏中钓鱼相同的按键。如果你使用 /castFishing 命令，也应为钓鱼设置一个按键。',
-							)}>
-							{keyInput('fishingKey')}
-						</Field>
+  return (
+    <ConfigProvider
+      autoInsertSpaceInButton={false}
+      theme={{
+        token: {
+          colorPrimary: "#14b8a6",
+          colorInfo: "#14b8a6",
+          colorSuccess: "#10b981",
+          colorWarning: "#f59e0b",
+          colorError: "#ef4444",
+          borderRadius: 10,
+          fontSize: 12,
+        },
+      }}
+    >
+      <div className={`af-shell ${collapsed ? "is-collapsed" : ""}`}>
+        {/* 顶部状态与工具栏 */}
+        <header className="af-masthead">
+          <div className="af-brand">
+            <SonarLogo running={running} />
+            <div className="af-brand-meta">
+              <div className="af-brand-title-row">
+                <span className="af-brand-name">AutoFish</span>
+                <span className="af-version-tag">v{version}</span>
+              </div>
+              <span className={`af-status-pill ${running ? "is-running" : ""}`}>
+                <i className="af-status-dot" />
+                <span>{running ? t("运行中") : t("待机")}</span>
+                {running ? (
+                  <span className="af-status-timer">
+                    {formatElapsed(elapsedSec)}
+                  </span>
+                ) : null}
+              </span>
+            </div>
+          </div>
 
-						<Field label={t('停止键：')} hint={t('设置用于停止脚本的按键。')}>
-							{keyInput('stopKey')}
-						</Field>
+          <div className="af-toolbar">
+            <Tooltip
+              title={
+                t("语言：") +
+                (currentLang === "zh" ? "中文 → English" : "English → 中文")
+              }
+            >
+              <button
+                type="button"
+                className="af-icon-btn af-lang-btn"
+                onClick={toggleLang}
+              >
+                <GlobalOutlined />
+                <span>{currentLang === "zh" ? "中" : "EN"}</span>
+              </button>
+            </Tooltip>
+            <Tooltip
+              title={themeMode === "dark" ? t("浅色模式") : t("深色模式")}
+            >
+              <button
+                type="button"
+                className="af-icon-btn"
+                onClick={toggleTheme}
+              >
+                <BulbOutlined />
+              </button>
+            </Tooltip>
+            <Tooltip title={t("高级设置")}>
+              <button
+                type="button"
+                className="af-icon-btn"
+                onClick={() => send("advanced-settings")}
+              >
+                <SettingOutlined />
+              </button>
+            </Tooltip>
+            <Tooltip
+              title={collapsed ? t("展开完整面板") : t("收起面板（迷你模式）")}
+            >
+              <button
+                type="button"
+                className="af-icon-btn"
+                onClick={toggleCollapsed}
+              >
+                {collapsed ? <DownOutlined /> : <UpOutlined />}
+              </button>
+            </Tooltip>
+          </div>
+        </header>
 
-						<Field
-							label={t('交互键：')}
-							hint={t('仅适用于正式服（Retail）。使用交互键代替鼠标来收杆。')}
-							full>
-							<div className='af-int-row'>
-								<Switch
-									size='small'
-									checked={retailLike ? config.useInt : false}
-									disabled={!retailLike}
-									onChange={checked => patch({ useInt: checked })}
-								/>
-								<Input
-									readOnly
-									disabled={!retailLike || !config.useInt}
-									value={config.intKey}
-									className={`af-key ${listeningKey === 'intKey' ? 'af-key-active' : ''}`}
-									onClick={() => setListeningKey('intKey')}
-									onFocus={() => setListeningKey('intKey')}
-								/>
-							</div>
-						</Field>
-					</div>
+        {!collapsed && (
+          <div className="af-panels">
+            {/* 基础游戏版本与按键绑定卡片 */}
+            <section className="af-panel">
+              <div className="af-panel-head">
+                <span className="af-panel-title">{t("按键与模式")}</span>
+                <Tooltip title={t("选择你希望脚本运行的游戏版本。")}>
+                  <span className="af-panel-sub">
+                    {t("游戏版本")}
+                    <QuestionCircleOutlined className="af-hint" />
+                  </span>
+                </Tooltip>
+              </div>
 
-					<div className='af-card af-actions-card'>
-						<div className='af-action-grid'>
-							<Button
-								size='small'
-								icon={<EnvironmentOutlined />}
-								onClick={() => send('start-bot', 'relZone')}
-								className='af-zone-btn'>
-								{t('钓鱼区域')}
-							</Button>
-							{/* <Button size='small' disabled icon={<EnvironmentOutlined />} className='af-zone-btn'>
-								{t('聊天区域')}
-								<LockOutlined className='af-lock' />
-							</Button> */}
-							{/* <Button size='small' disabled icon={<EnvironmentOutlined />} className='af-zone-btn'>
-								{t('检测区域')}
-								<LockOutlined className='af-lock' />
-							</Button> */}
-							<Tooltip title={t('高级设置')}>
-								<Button
-									size='small'
-									icon={<SettingOutlined />}
-									onClick={() => send('advanced-settings')}
-									className='af-zone-btn'>
-									{t('高级')}
-								</Button>
-							</Tooltip>
-						</div>
-						{/* <div className="af-premium-row">
-              <div className="af-premium-item">
-                <div className="af-premium-text">
-                  <Text strong>{t("Alt-Tab 钓鱼")}</Text>
-                  <Tag color="orange">Premium</Tag>
+              <Select
+                value={game}
+                onChange={(value) => {
+                  patch({ game: value });
+                  if (value === "LK Private") send("ascension-warn");
+                  if (value === "Vanilla (splash)") send("splash-warn");
+                }}
+                className="af-game-select"
+                popupClassName="af-dropdown"
+              >
+                <Select.OptGroup label={t("官方服务器")}>
+                  {GAMES.slice(0, 3).map((name) => (
+                    <Select.Option key={name} value={name}>
+                      {t(GAME_NAMES[name])}
+                    </Select.Option>
+                  ))}
+                </Select.OptGroup>
+              </Select>
+
+              <div className="af-key-grid">
+                <KeycapRecorder
+                  label={t("钓鱼键：").replace(/[:：]$/, "")}
+                  hint={t(
+                    "设置与游戏中钓鱼相同的按键。如果你使用 /castFishing 命令，也应为钓鱼设置一个按键。"
+                  )}
+                  value={config.fishingKey}
+                  active={listeningKey === "fishingKey"}
+                  onStartListen={() => setListeningKey("fishingKey")}
+                  onStopListen={() => setListeningKey(null)}
+                />
+                <KeycapRecorder
+                  label={t("停止键：").replace(/[:：]$/, "")}
+                  hint={t("设置用于停止脚本的按键。")}
+                  value={config.stopKey}
+                  active={listeningKey === "stopKey"}
+                  onStartListen={() => setListeningKey("stopKey")}
+                  onStopListen={() => setListeningKey(null)}
+                />
+                <KeycapRecorder
+                  label={t("交互键：").replace(/[:：]$/, "")}
+                  hint={t(
+                    "仅适用于正式服（Retail）。使用交互键代替鼠标来收杆。"
+                  )}
+                  value={config.intKey}
+                  active={listeningKey === "intKey"}
+                  disabled={!retailLike || !config.useInt}
+                  onStartListen={() => setListeningKey("intKey")}
+                  onStopListen={() => setListeningKey(null)}
+                  extra={
+                    <Switch
+                      size="small"
+                      checked={retailLike ? config.useInt : false}
+                      disabled={!retailLike}
+                      onChange={(checked) => patch({ useInt: checked })}
+                    />
+                  }
+                />
+              </div>
+            </section>
+
+            {/* 快捷区域设置与高级设置入口 */}
+            <div className="af-quick-actions">
+              <button
+                type="button"
+                className="af-quick-btn af-quick-primary"
+                onClick={() => send("start-bot", "relZone")}
+              >
+                <AimOutlined />
+                <span>{t("框选钓鱼区域")}</span>
+              </button>
+              <button
+                type="button"
+                className="af-quick-btn"
+                onClick={() => send("advanced-settings")}
+              >
+                <ControlOutlined />
+                <span>{t("高级设置")}</span>
+              </button>
+            </div>
+
+            {/* 视觉识别引擎与阈值控制卡片 */}
+            <section className="af-panel">
+              <div className="af-panel-head">
+                <span className="af-panel-title">
+                  <RadarChartOutlined />
+                  <span>{t("识别引擎")}</span>
+                </span>
+                <div className="af-logic-segment" role="group">
+                  {[
+                    { value: "default", label: t("默认") },
+                    { value: "pixelmatch", label: t("像素比对") },
+                  ].map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      className={`af-seg-btn ${
+                        config.checkLogic === opt.value ? "is-active" : ""
+                      }`}
+                      onClick={() => patch({ checkLogic: opt.value })}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
                 </div>
               </div>
-              <div className="af-premium-item">
-                <div className="af-premium-text">
-                  <Text strong>{t("多窗口钓鱼")}</Text>
-                  <Tag color="orange">Premium</Tag>
+
+              {/* 浮漂羽毛颜色分段控制 */}
+              <div className="af-feather-row">
+                <span className="af-feather-label">{t("浮漂颜色")}</span>
+                <div
+                  className="af-feather-switch"
+                  title={t("在蓝色和红色羽毛之间切换。")}
+                >
+                  <button
+                    type="button"
+                    className={`af-feather-opt is-red ${
+                      config.bobberColor === "red" ? "is-active" : ""
+                    }`}
+                    onClick={() => patch({ bobberColor: "red" })}
+                  >
+                    <i />
+                    <span>{t("红羽")}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`af-feather-opt is-blue ${
+                      config.bobberColor === "blue" ? "is-active" : ""
+                    }`}
+                    onClick={() => patch({ bobberColor: "blue" })}
+                  >
+                    <i />
+                    <span>{t("蓝羽")}</span>
+                  </button>
                 </div>
               </div>
-            </div> */}
-					</div>
 
-					<div className='af-card af-threshold-card' data-label={t('检测参数')}>
-						<div className='af-grid-2 af-threshold-head'>
-							<Field label={t('模式：')}>
-								<Select
-									value={config.checkLogic}
-									className='af-select-wide'
-									onChange={value => patch({ checkLogic: value })}
-									options={[
-										{ value: 'default', label: t('默认') },
-										{ value: 'pixelmatch', label: t('像素比对') },
-									]}
-								/>
-							</Field>
-							<Field label={t('浮漂颜色')}>
-								<div
-									className={`af-color-switch ${config.bobberColor}`}
-									onClick={() =>
-										patch({ bobberColor: config.bobberColor === 'red' ? 'blue' : 'red' })
-									}
-									title={t('在蓝色和红色羽毛之间切换。')}>
-									<span
-										className={`af-color-thumb ${config.bobberColor === 'red' ? 'left' : 'right'}`}
-									/>
-								</div>
-							</Field>
-						</div>
+              {/* 强度与灵敏度滑块 */}
+              <div className="af-metrics-stack">
+                <MetricSliderRow
+                  label={t("强度：").replace(/[:：]$/, "")}
+                  min={1}
+                  max={250}
+                  value={config.threshold}
+                  disabled={effectiveAutoTh}
+                  isAuto={effectiveAutoTh}
+                  onChange={(value) =>
+                    patch({ threshold: Math.min(250, Math.max(1, value)) })
+                  }
+                  hint={t(
+                    `如果脚本找不到浮漂（例如夜间、恶劣天气），请降低此值。如果希望脚本忽略更多${bobberColorName}，请提高此值。`
+                  )}
+                />
+                <MetricSliderRow
+                  label={t("灵敏度：").replace(/[:：]$/, "")}
+                  min={1}
+                  max={sensMax}
+                  value={sensitivity}
+                  disabled={effectiveAutoSens}
+                  isAuto={effectiveAutoSens}
+                  onChange={patchSensitivity}
+                  hint={t(
+                    isSplash
+                      ? "用于检查水花动画的区域大小。如果脚本对“下沉”动画没有反应，请提高此值。在自动模式下：脚本会在每次抛竿时自动调整灵敏度。"
+                      : "脚本对浮漂任何动作（抖动、下沉）的敏感程度。如果脚本点击过早，请降低此值（不要与“故意漏鱼”混淆）。如果点击过晚或完全没点，请提高此值。"
+                  )}
+                />
+              </div>
 
-						<div className='af-threshold-body'>
-							<RangeField
-								label={t('强度：')}
-								min={1}
-								max={250}
-								value={config.threshold}
-								disabled={effectiveAutoTh}
-								onChange={value => patch({ threshold: Math.min(250, Math.max(1, value)) })}
-								hint={t(
-									`如果脚本找不到浮漂（例如夜间、恶劣天气），请降低此值。如果希望脚本忽略更多${bobberColorName}，请提高此值。`,
-								)}
-							/>
-							<RangeField
-								label={t('灵敏度：')}
-								min={1}
-								max={sensMax}
-								value={sensitivity}
-								disabled={effectiveAutoSens}
-								onChange={patchSensitivity}
-								hint={t(
-									isSplash
-										? '用于检查水花动画的区域大小。如果脚本对“下沉”动画没有反应，请提高此值。在自动模式下：脚本会在每次抛竿时自动调整灵敏度。'
-										: '脚本对浮漂任何动作（抖动、下沉）的敏感程度。如果脚本点击过早，请降低此值（不要与“故意漏鱼”混淆）。如果点击过晚或完全没点，请提高此值。',
-								)}
-							/>
-						</div>
+              {/* 自动接管控制条 */}
+              <div className="af-autopilot-bar">
+                <span className="af-autopilot-label">
+                  <ThunderboltOutlined />
+                  <span>{t("自动接管")}</span>
+                </span>
+                <div className="af-autopilot-chips">
+                  <button
+                    type="button"
+                    disabled={
+                      !effectiveAutoTh ||
+                      isSplash ||
+                      config.checkLogic === "pixelmatch"
+                    }
+                    className={`af-chip ${effectiveAutoColor ? "is-on" : ""}`}
+                    onClick={() => patch({ autoColor: !config.autoColor })}
+                  >
+                    <i />
+                    <span>{t("颜色")}</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isSplash}
+                    className={`af-chip ${effectiveAutoTh ? "is-on" : ""}`}
+                    onClick={() => patch({ autoTh: !config.autoTh })}
+                  >
+                    <i />
+                    <span>{t("强度")}</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isSplash}
+                    className={`af-chip ${effectiveAutoSens ? "is-on" : ""}`}
+                    onClick={() => patch({ autoSens: !config.autoSens })}
+                  >
+                    <i />
+                    <span>{t("灵敏度")}</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
+        )}
 
-						<div className='af-auto-row'>
-							<div className='af-auto-group'>
-								<Text type='secondary'>{t('自动')}</Text>
-								<Button
-									size='small'
-									disabled={!effectiveAutoTh || isSplash || config.checkLogic === 'pixelmatch'}
-									type={
-										config.autoColor && effectiveAutoTh && config.checkLogic !== 'pixelmatch'
-											? 'primary'
-											: 'default'
-									}
-									className={config.autoColor ? 'af-auto-on' : ''}
-									onClick={() => patch({ autoColor: !config.autoColor })}>
-									{t('颜色')}
-								</Button>
-								<Button
-									size='small'
-									disabled={isSplash}
-									type={effectiveAutoTh ? 'primary' : 'default'}
-									className={effectiveAutoTh ? 'af-auto-on' : ''}
-									onClick={() => patch({ autoTh: !config.autoTh })}>
-									{t('强度')}
-								</Button>
-								<Button
-									size='small'
-									disabled={isSplash}
-									type={effectiveAutoSens ? 'primary' : 'default'}
-									className={effectiveAutoSens ? 'af-auto-on' : ''}
-									onClick={() => patch({ autoSens: !config.autoSens })}>
-									{t('灵敏度')}
-								</Button>
-							</div>
-						</div>
-					</div>
-				</>
-			)}
+        {/* 实时日志控制台 */}
+        <section
+          className={`af-console-card ${collapsed ? "is-collapsed" : ""}`}
+        >
+          <div className="af-console-head">
+            <div className="af-console-title">
+              <span className="af-console-dot" />
+              <span>{t("运行日志")}</span>
+            </div>
+            <div className="af-console-actions">
+              <span className="af-console-count">
+                {logs.length ? `${logs.length} ${t("条")}` : t("等待启动")}
+              </span>
+              {logs.length > 0 ? (
+                <Tooltip title={t("清空日志")}>
+                  <button
+                    type="button"
+                    className="af-clear-btn"
+                    onClick={() => setLogs([])}
+                  >
+                    <ClearOutlined />
+                  </button>
+                </Tooltip>
+              ) : null}
+            </div>
+          </div>
+          <div className="af-console-body" ref={logEndRef}>
+            {logs.length === 0 ? (
+              <div className="af-console-empty">
+                {t("启动脚本后，运行状态会显示在这里。")}
+              </div>
+            ) : (
+              logs.map((row, index) => {
+                const { time, body } = parseLogLine(row.text);
+                return (
+                  <div
+                    key={index}
+                    className={`af-log-line ${getLogToneClass(row.type)}`}
+                  >
+                    {time ? <span className="af-log-time">{time}</span> : null}
+                    <span className="af-log-text">{body}</span>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </section>
 
-			<div
-				className={`af-card af-log-card ${collapsed ? 'collapsed' : ''}`}
-				data-label={t('运行状态')}>
-				<div className='af-log-head'>
-					<Text strong>{t('运行日志')}</Text>
-					<Text type='secondary'>
-						{logs.length ? `${logs.length} ${t('条')}` : t('等待启动')}
-					</Text>
-				</div>
-				<div className='af-log' ref={logEndRef}>
-					{logs.length === 0 ? (
-						<Text type='secondary'>{t('启动脚本后，运行状态会显示在这里。')}</Text>
-					) : (
-						logs.map((row, index) => (
-							<div key={index} className='af-log-row' style={{ color: row.type }}>
-								{row.text}
-							</div>
-						))
-					)}
-				</div>
-			</div>
+        {/* 主控 CTA 按钮 */}
+        <Button
+          type="primary"
+          size="large"
+          block
+          className={`af-hero-cta ${running ? "is-running" : ""}`}
+          icon={running ? <PauseCircleFilled /> : <PlayCircleFilled />}
+          onClick={toggleRun}
+        >
+          <span className="af-hero-cta-text">
+            {running ? t("停止运行") : t("开始")}
+          </span>
+          <span className="af-hero-cta-kbd">
+            {formatKeyLabel(config.stopKey)}
+          </span>
+        </Button>
+      </div>
+    </ConfigProvider>
+  );
+};
 
-			<Button
-				type={running ? 'primary' : 'default'}
-				danger={running}
-				size='large'
-				block
-				className={`af-start ${running ? 'running' : ''}`}
-				icon={running ? <StopFilled /> : <PlayCircleFilled />}
-				onClick={toggle}>
-				{running ? t('停止') : t('开始')}
-			</Button>
-
-			{/* {versionFooter} */}
-		</div>
-	)
-}
-
-createRoot(document.body).render(
-	<ConfigProvider
-		autoInsertSpaceInButton={false}
-		theme={{
-			token: {
-				colorPrimary: '#1f6f68',
-				colorInfo: '#1f6f68',
-				colorSuccess: '#3fae8f',
-				colorWarning: '#d99a3e',
-				colorError: '#b4472f',
-				borderRadius: 8,
-				fontSize: 12,
-			},
-		}}>
-		<App />
-	</ConfigProvider>,
-)
+createRoot(document.body).render(<App />);
